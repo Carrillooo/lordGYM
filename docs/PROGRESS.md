@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: vídeos de verdad, descanso que no miente y un gimnasio sin cobertura que ya no cuesta un entrenamiento.
+Última actualización: la valoración pendiente bloquea de verdad, la carga deja de contar «no lo sabemos» como cero, y llegan Salud, Nutrición y Ciencia.
 
 ## Verificación
 
@@ -9,8 +9,8 @@ Todo lo que sigue está comprobado en esta misma entrega:
 ```
 npm run lint       ✓ sin errores ni avisos
 npm run typecheck  ✓ TypeScript estricto
-npm test           ✓ 62 tests (incluye el ciclo completo, en local y en PostgreSQL)
-npm run build      ✓ 34 rutas, sin avisos
+npm test           ✓ 71 tests (incluye el ciclo completo, en local y en PostgreSQL)
+npm run build      ✓ 37 rutas, sin avisos
 ```
 
 Además se ha recorrido la aplicación con un navegador real (Chromium, iPhone 390
@@ -275,6 +275,68 @@ cobertura, y la pantalla de entrenamiento se recarga sin conexión y deja de
 hacerlo tras cerrar sesión.
 
 ---
+
+## Manual LORD GYM · lo entregado
+
+El manual (V1.0, 15 dic 2026) pide convertir la plataforma en un centro de
+rendimiento personal. Esto es lo que ya está dentro, por orden de entrega:
+
+**Puerta clínica (documento 06).** Con la valoración pendiente, `assignWorkout`
+no asigna entrenamientos que contengan esfuerzos máximos, fuerza con carga,
+pliometría o tests. Sin pauta registrada no hay permiso. La pauta la registra el
+entrenador con fecha y profesional, y cada exigencia se desbloquea por separado.
+Movilidad, prevención y rehabilitación nunca se bloquean. Ver DECISIONS §22.
+
+**Salud (`/player/salud`).** Lo que el jugador ha registrado, qué preguntar en la
+consulta, y cuándo detenerse y llamar al 112.
+
+**Carga sRPE (documento 05).** Minutos × RPE, en unidades arbitrarias. Una semana
+sin sesiones registradas es `null`, no 0, y la tarjeta dice cuántas sesiones
+traen RPE. El ratio agudo:crónico ya no se presenta como umbral de seguridad.
+Ver DECISIONS §23.
+
+**Nutrición (documento 04).** Menú del comedor del 15 al 21 de diciembre,
+separando el centro de las propuestas de casa. Fuera de esas fechas, no hay
+menú: no se extrapola.
+
+**Ciencia (documento 07).** Las diez fuentes con población y límite. Sin citas
+inventadas y sin atribuir protocolos a Riverola. Ver DECISIONS §24.
+
+**Navegación.** La barra inferior pasa a cuatro destinos y un cajón «Más».
+
+## Manual LORD GYM · lo que falta
+
+Por orden de valor:
+
+1. **Calendario con importación CSV/ICS.** Estados propuesto / confirmado /
+   completado / omitido / bloqueado, idempotente por `external_id + source`,
+   TZID y RRULE, cancelaciones y solapes. Hoy el calendario sigue siendo el de
+   asignaciones. Sin datos que importar todavía: la consulta de solo lectura al
+   Google Calendar del 1/12/2026 al 30/06/2027 devolvió 0 eventos.
+2. **Diario del atleta en escala 0–10.** El manual pide horas reales de sueño
+   más calidad 0–10, dolor por pie izquierdo, derecho y muslo derecho por
+   separado, y calambres con localización, postura, duración y recuperación.
+   Hoy `wellness_logs` usa 1–5 y `pain_logs` una sola región. Cambiar la escala
+   toca datos ya guardados: necesita migración reversible, no un `ALTER` a pelo.
+3. **Partidos y táctica (documento 05).** Ficha de partido con rival, minutos,
+   goles, tiros, robos limpios, intentos fallidos y tarjetas, tasas sólo con
+   denominador válido, y la revisión de 3 acciones defensivas y 2 ofensivas.
+4. **Menú escolar importable.** Tabla `school_menus` con `source` y
+   `external_id` en vez del conjunto fijo de hoy, para cargar las semanas
+   siguientes cuando el centro las publique.
+5. **Modo claro y `tokens.json`.** El manual lo pide explícitamente.
+6. **Exportar y borrar datos** desde Ajustes, en CSV y JSON.
+
+## Lo que el manual nombra y no se ha recibido
+
+No están en el repositorio y no se han inventado: `tokens.json`, `fuentes.json`,
+`menu_15_21_dic.csv`, los SVG de `assets/` (sólo llegó una imagen de las once
+tarjetas) y los documentos 01–07 como ficheros sueltos. El contenido se ha
+tomado del manual en PDF, que sí llegó.
+
+`perfil_privado.json` **no debe subirse** a ningún repositorio ni a un modelo
+externo: contiene datos sensibles de un menor. Si hace falta, se importa en
+local dentro de una sesión autenticada y con consentimiento.
 
 ## Próxima sesión
 
