@@ -153,16 +153,53 @@ export const finishSessionSchema = z.object({
   comment: optionalString,
 });
 
-export const wellnessSchema = z.object({
-  date: dateKeySchema,
-  sleep: z.number().int().min(1).max(5),
-  energy: z.number().int().min(1).max(5),
-  stress: z.number().int().min(1).max(5),
-  fatigue: z.number().int().min(1).max(5),
-  soreness: z.number().int().min(1).max(5),
-  motivation: z.number().int().min(1).max(5),
-  note: optionalString,
-});
+/** Una medida de 0 a 10 que se puede dejar en blanco: ausente es nulo, no cero. */
+const escala010 = optionalNumber.pipe(z.number().int().min(0).max(10).optional());
+
+/**
+ * Check-in diario en la escala del manual (documento 05).
+ *
+ * Todo es opcional menos la fecha, pero algo hay que haber apuntado: un
+ * formulario entero en blanco no es un check-in y se rechaza en lugar de
+ * guardar una fila de nulos que luego parece un día registrado.
+ *
+ * El dolor va por zona y no se suma: el pie izquierdo, el derecho y el muslo
+ * derecho son tres datos distintos, y juntarlos en un número borraría
+ * justamente lo que la consulta necesita saber.
+ */
+export const wellnessSchema = z
+  .object({
+    date: dateKeySchema,
+    sleepHours: z.preprocess(
+      (value) => {
+        if (value === '' || value === null || value === undefined) return undefined;
+        if (typeof value === 'string') return Number(value.replace(',', '.'));
+        return value;
+      },
+      z.number().min(0).max(24).optional(),
+    ),
+    sleep: escala010,
+    energy: escala010,
+    fatigue: escala010,
+    painFootLeft: escala010,
+    painFootRight: escala010,
+    painThighRight: escala010,
+    cramp: z.boolean().optional(),
+    note: optionalString,
+  })
+  .refine(
+    (value) =>
+      value.sleepHours !== undefined ||
+      value.sleep !== undefined ||
+      value.energy !== undefined ||
+      value.fatigue !== undefined ||
+      value.painFootLeft !== undefined ||
+      value.painFootRight !== undefined ||
+      value.painThighRight !== undefined ||
+      value.cramp !== undefined ||
+      (value.note ?? '') !== '',
+    { message: 'Apunta al menos un dato: un check-in vacío no se guarda.', path: ['sleep'] },
+  );
 
 /**
  * Pauta de actividad tras una consulta. Si el estado es `valorada` exige fecha
@@ -221,7 +258,6 @@ export const symptomSchema = z.object({
 
 /** Contador opcional: vacío = desconocido, nunca cero. */
 const contador = optionalNumber.pipe(z.number().int().min(0).max(999).optional());
-const escala010 = optionalNumber.pipe(z.number().int().min(0).max(10).optional());
 
 export const matchSchema = z.object({
   matchId: optionalString,

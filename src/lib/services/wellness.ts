@@ -11,27 +11,65 @@ type PainInput = z.infer<typeof painSchema>;
 type BodyweightInput = z.infer<typeof bodyweightSchema>;
 type SymptomInput = z.infer<typeof symptomSchema>;
 
-/** Check-in diario. Un registro por día: reenviar actualiza en lugar de duplicar. */
+/**
+ * Rellena los campos que una fila anterior a la migración no tenía.
+ *
+ * Una fila guardada antes de pasar a 0–10 no trae `scale` ni las columnas
+ * nuevas. Se lee como lo que es —escala 1–5 y el resto sin dato— en lugar de
+ * hacerla pasar por un check-in de 0 a 10.
+ */
+function normalize(row: WellnessLogRow): WellnessLogRow {
+  return {
+    ...row,
+    scale: row.scale ?? '1-5',
+    sleep_hours: row.sleep_hours ?? null,
+    sleep: row.sleep ?? null,
+    energy: row.energy ?? null,
+    fatigue: row.fatigue ?? null,
+    pain_foot_left: row.pain_foot_left ?? null,
+    pain_foot_right: row.pain_foot_right ?? null,
+    pain_thigh_right: row.pain_thigh_right ?? null,
+    cramp: row.cramp ?? null,
+    stress: row.stress ?? null,
+    soreness: row.soreness ?? null,
+    motivation: row.motivation ?? null,
+  };
+}
+
+/**
+ * Check-in diario. Un registro por día: reenviar actualiza en lugar de duplicar.
+ *
+ * Lo que el formulario no traiga se guarda como `null`. Si el día ya tenía un
+ * check-in en la escala vieja, al actualizarlo pasa a 0–10 y las medidas
+ * antiguas se quedan en su columna, sin convertir: un 4 sobre 5 no es un 8
+ * sobre 10, y traducirlo sería inventarse una precisión que nadie midió.
+ */
 export async function saveWellness(athleteId: string, input: WellnessInput): Promise<WellnessLogRow> {
   const [existing] = await db().select('wellness_logs', { athlete_id: athleteId, date: input.date });
   const payload = {
-    sleep: input.sleep,
-    energy: input.energy,
-    stress: input.stress,
-    fatigue: input.fatigue,
-    soreness: input.soreness,
-    motivation: input.motivation,
+    scale: '0-10' as const,
+    sleep_hours: input.sleepHours ?? null,
+    sleep: input.sleep ?? null,
+    energy: input.energy ?? null,
+    fatigue: input.fatigue ?? null,
+    pain_foot_left: input.painFootLeft ?? null,
+    pain_foot_right: input.painFootRight ?? null,
+    pain_thigh_right: input.painThighRight ?? null,
+    cramp: input.cramp ?? null,
     note: input.note ?? null,
   };
   if (existing) {
     const updated = await db().update('wellness_logs', existing.id, payload);
-    return updated ?? existing;
+    return normalize(updated ?? existing);
   }
   const row: WellnessLogRow = {
     id: newId(),
     athlete_id: athleteId,
     date: input.date,
     ...payload,
+    stress: null,
+    soreness: null,
+    motivation: null,
     created_at: nowIso(),
   };
   await db().insert('wellness_logs', row);
@@ -39,16 +77,17 @@ export async function saveWellness(athleteId: string, input: WellnessInput): Pro
 }
 
 export async function wellnessHistory(athleteId: string, days = 30, today = todayKey()): Promise<WellnessLogRow[]> {
-  return db().select(
+  const rows = await db().select(
     'wellness_logs',
     { athlete_id: athleteId, date: { gte: addDays(today, -days) } },
     { orderBy: { column: 'date' } },
   );
+  return rows.map(normalize);
 }
 
 export async function wellnessToday(athleteId: string, today = todayKey()): Promise<WellnessLogRow | null> {
   const [row] = await db().select('wellness_logs', { athlete_id: athleteId, date: today });
-  return row ?? null;
+  return row ? normalize(row) : null;
 }
 
 export async function savePain(athleteId: string, input: PainInput): Promise<PainLogRow> {

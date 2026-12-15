@@ -449,3 +449,65 @@ se envían sólo si se marcan: que nadie haya preguntado no es un «no».
 
 Nada de esto se suma para producir una nota de aptitud. No hay semáforo.
 
+
+## 26. El calendario entra como propuesta, nunca como un hecho
+
+El documento 03 del manual dice que la consulta de solo lectura al calendario
+del 1/12/2026 al 30/06/2027 devolvió **0 eventos** y que no hay partidos
+confirmados. La pantalla parte de ahí: sin datos importados no se dibuja ningún
+microciclo ni se sugiere un partido que nadie ha confirmado.
+
+Lo que se importa entra como `propuesto`. Pasarlo a `confirmado` es un gesto
+explícito del jugador, y en el caso de un partido se rechaza mientras la
+valoración clínica siga pendiente: la aplicación no autoriza a competir.
+
+El lector de `.ics` expande sólo lo que sabe expandir con certeza
+(`FREQ=DAILY|WEEKLY|MONTHLY` con `INTERVAL`, `COUNT`, `UNTIL` y `BYDAY` sin
+posición). `FREQ=YEARLY`, `BYSETPOS`, `BYMONTHDAY`, `BYYEARDAY`, `BYWEEKNO` y
+`BYMONTH` se rechazan diciendo por qué, en lugar de aproximar las fechas. Una
+fecha aproximada en un calendario de partidos es peor que no tenerla.
+
+Reimportar es idempotente sobre `(athlete_id, source, external_id)`. Las
+sesiones ya marcadas como `completado` no se tocan nunca: lo que ya ocurrió no
+lo reescribe un fichero. Una cancelación marca el evento, no lo borra.
+
+## 27. Un módulo `'use server'` sólo exporta funciones async
+
+Exportar una constante desde un fichero con `'use server'` compila, pasa los
+tests y luego revienta la página en ejecución con «A "use server" file can only
+export async functions, found object». Ni `npm run build` ni la suite lo
+detectaron: apareció en el navegador.
+
+Las constantes de estado inicial viven ahora en `lib/actions/import-state.ts`,
+sin `'use server'`, y `tests/use-server.test.ts` recorre `src/` y falla si
+vuelve a colarse un export que no sea una función async, un tipo o un
+reexport.
+
+La lección general: una pantalla no está hecha hasta que se ha abierto en un
+navegador de verdad.
+
+## 28. El check-in pasa a 0–10 sin convertir lo ya guardado
+
+El documento 05 pide sueño en horas reales más calidad 0–10, energía y fatiga
+0–10, y dolor **por pie izquierdo, pie derecho y muslo derecho por separado**.
+La tabla guardaba seis medidas de 1 a 5.
+
+La migración es aditiva y reversible: no se borra ni se reescribe ninguna
+columna. Se añaden las nuevas, las tres medidas que ya no se piden (estrés,
+dolor muscular global y motivación) dejan de ser obligatorias y se quedan donde
+están, y deshacerlo es un `drop column` de lo nuevo.
+
+**No se convierte ningún valor.** Un 4 sobre 5 no es un 8 sobre 10, y
+traducirlo sería inventar una precisión que nadie midió. Cada fila lleva su
+`scale`, las filas anteriores se marcan como `1-5` y las medias, las alertas y
+las gráficas sólo cuentan las de `0-10`. Mezclarlas daría un número con
+pinta de media y sin significado.
+
+Todas las medidas son opcionales y lo ausente se guarda como `null`. Un `0` de
+dolor dice «hoy no me dolía», que es un dato; un hueco dice «no lo apunté», que
+no lo es. La pantalla escribe «—» donde no hay dato en vez de un cero. Un
+check-in entero en blanco se rechaza: una fila de nulos parecería un día
+registrado.
+
+El dolor de cada zona no se promedia en uno solo ni se suma: la asimetría entre
+un pie y el otro es justo lo que una consulta mira.

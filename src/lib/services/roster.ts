@@ -151,8 +151,8 @@ function classify(input: {
   if (avgRpe !== null && avgRpe >= 8.5) {
     return { status: 'fatigue', reason: `RPE medio elevado (${avgRpe.toFixed(1)}) en las últimas sesiones.` };
   }
-  if (avgFatigue !== null && avgFatigue >= 4.2) {
-    return { status: 'fatigue', reason: 'Fatiga alta en los check-ins recientes.' };
+  if (avgFatigue !== null && avgFatigue >= 7) {
+    return { status: 'fatigue', reason: 'Fatiga alta en los check-ins recientes (7/10 o más de media).' };
   }
   if (lastSessionAt === null) {
     return { status: 'inactive', reason: 'Todavía no ha completado ninguna sesión.' };
@@ -202,7 +202,10 @@ export async function getRoster(coachId: string, today = todayKey()): Promise<At
       const avgRpe = recentRpes.length > 0 ? recentRpes.reduce((a, b) => a + b, 0) / recentRpes.length : null;
 
       const pains = painLogs.filter((p) => p.athlete_id === athlete.id).map((p) => p.intensity);
-      const fatigues = wellnessLogs.filter((w) => w.athlete_id === athlete.id).map((w) => w.fatigue);
+      const fatigues = wellnessLogs
+        .filter((w) => w.athlete_id === athlete.id && w.scale === '0-10')
+        .map((w) => w.fatigue)
+        .filter((value): value is number => typeof value === 'number');
 
       const { status, reason } = classify({
         lastSessionAt: ownSessions[0]?.completed_at ?? null,

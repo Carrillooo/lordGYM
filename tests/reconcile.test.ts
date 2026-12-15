@@ -88,7 +88,7 @@ describe('puesta al día de una base ya sembrada', () => {
     const workoutDemo = { id: newId(), coach_id: coachDemo.id, name: 'FUERZA DEMO', description: null, goal: null, estimated_minutes: 60, level: null, category: null, is_template: true, created_at: now, updated_at: now };
     await db().insert('workouts', workoutDemo);
     await db().insert('assignments', { id: newId(), coach_id: coachDemo.id, athlete_id: adrian.id, workout_id: workoutDemo.id, program_id: null, scheduled_date: todayKey(), scheduled_time: null, status: 'assigned', notes: null, created_at: now });
-    await db().insert('wellness_logs', { id: newId(), athlete_id: adrian.id, date: todayKey(), sleep: 4, energy: 4, stress: 2, fatigue: 2, soreness: 2, motivation: 4, note: null, created_at: now });
+    await db().insert('wellness_logs', { id: newId(), athlete_id: adrian.id, date: todayKey(), scale: '1-5' as const, sleep_hours: null, sleep: 4, energy: 4, fatigue: 2, pain_foot_left: null, pain_foot_right: null, pain_thigh_right: null, cramp: null, stress: 2, soreness: 2, motivation: 4, note: null, created_at: now });
 
     // Un ejercicio de la biblioteca vieja que ya no está en el catálogo.
     await db().insert('exercises', { id: newId(), owner_coach_id: null, name: 'Ejercicio retirado del catálogo', category: 'pecho', metric_type: 'strength', movement_type: null, muscles: [], equipment: [], description: null, technique: null, video_url: null, image_url: null, figure_key: null, created_at: now });

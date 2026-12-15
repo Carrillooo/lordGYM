@@ -9,8 +9,8 @@ Todo lo que sigue está comprobado en esta misma entrega:
 ```
 npm run lint       ✓ sin errores ni avisos
 npm run typecheck  ✓ TypeScript estricto
-npm test           ✓ 72 tests (incluye el ciclo completo, en local y en PostgreSQL)
-npm run build      ✓ 38 rutas, sin avisos
+npm test           ✓ 104 tests (incluye el ciclo completo, en local y en PostgreSQL)
+npm run build      ✓ 44 rutas, sin avisos
 ```
 
 Además se ha recorrido la aplicación con un navegador real (Chromium, iPhone 390
@@ -306,28 +306,44 @@ inventadas y sin atribuir protocolos a Riverola. Ver DECISIONS §24.
 
 **Navegación.** La barra inferior pasa a cuatro destinos y un cajón «Más».
 
+**Partidos (`/player/partidos`, documento 05).** Ficha con rival, categoría,
+minutos, goles, tiros a portería e intentos, robos limpios y fallidos, faltas,
+tarjetas, dolor antes/durante/después y RPE. Las tasas se calculan **sólo** si
+se conoce el denominador; si no, la ficha dice «sin datos». Los totales van
+separados por categoría a propósito: un cambio de categoría no es una caída de
+rendimiento. Dentro, las cinco situaciones de vídeo del manual (1 contra 1,
+amago del rival, presión con ayuda, robo fallido y una ofensiva).
+
+**Calendario (`/player/calendario`, documento 03).** Importación de `.ics` y
+CSV con vista previa antes de guardar, idempotente por
+`(athlete_id, source, external_id)`, TZID y horario de verano correctos,
+cancelaciones marcadas y solapes detectados. Lo que el lector no sabe expandir
+con certeza se rechaza diciendo por qué. Todo entra como «propuesto»; confirmar
+un partido con la valoración pendiente se rechaza. Ver DECISIONS §26.
+
+**Menú escolar importable (documento 04).** Tabla `school_menus` con `source` y
+`external_id`, importación CSV con vista previa y motivos de rechazo línea a
+línea. Admite tanto una columna «comida» como comedores que publican primero,
+segundo y postre por separado. Reimportar actualiza lo que cambió y deja el
+resto igual.
+
+**Check-in diario 0–10 (documento 05).** Horas reales de sueño más calidad,
+energía y fatiga 0–10, dolor por pie izquierdo, pie derecho y muslo derecho por
+separado, y si hubo calambre. Todo opcional: lo que no se midió se guarda como
+`null` y la pantalla escribe «—», no un cero. La migración es aditiva y
+reversible y **no convierte** los registros de 1–5: cada fila lleva su escala y
+no se mezclan al promediar. Ver DECISIONS §28.
+
 ## Manual LORD GYM · lo que falta
 
 Por orden de valor:
 
-1. **Calendario con importación CSV/ICS.** Estados propuesto / confirmado /
-   completado / omitido / bloqueado, idempotente por `external_id + source`,
-   TZID y RRULE, cancelaciones y solapes. Hoy el calendario sigue siendo el de
-   asignaciones. Sin datos que importar todavía: la consulta de solo lectura al
-   Google Calendar del 1/12/2026 al 30/06/2027 devolvió 0 eventos.
-2. **Diario diario en escala 0–10.** El mapa de síntomas ya está (§25). Falta
-   el check-in: el manual pide horas reales de sueño más calidad 0–10, y
-   energía, fatiga y esfuerzo también 0–10. Hoy `wellness_logs` usa 1–5.
-   Cambiar la escala toca datos ya guardados: necesita migración reversible y
-   copia de seguridad, no un `ALTER` a pelo.
-3. **Partidos y táctica (documento 05).** Ficha de partido con rival, minutos,
-   goles, tiros, robos limpios, intentos fallidos y tarjetas, tasas sólo con
-   denominador válido, y la revisión de 3 acciones defensivas y 2 ofensivas.
-4. **Menú escolar importable.** Tabla `school_menus` con `source` y
-   `external_id` en vez del conjunto fijo de hoy, para cargar las semanas
-   siguientes cuando el centro las publique.
-5. **Modo claro y `tokens.json`.** El manual lo pide explícitamente.
-6. **Exportar y borrar datos** desde Ajustes, en CSV y JSON.
+1. **Modo claro y `tokens.json`.** El manual lo pide explícitamente.
+2. **Exportar y borrar datos** desde Ajustes, en CSV y JSON.
+3. **Revisión de vídeo con el vídeo dentro.** Hoy las cinco situaciones se
+   anotan a mano; falta poder adjuntar el clip y marcar el minuto.
+4. **Aviso de solape** en el propio calendario cuando un partido importado cae
+   encima de un entrenamiento: la detección ya existe, falta enseñarla.
 
 ## Lo que el manual nombra y no se ha recibido
 

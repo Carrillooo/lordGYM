@@ -206,20 +206,58 @@ export default async function PlayerHomePage() {
           }
         />
         {checkIn ? (
-          <div className="grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
-            {[
-              ['Sueño', checkIn.sleep],
-              ['Energía', checkIn.energy],
-              ['Estrés', checkIn.stress],
-              ['Fatiga', checkIn.fatigue],
-              ['Dolor', checkIn.soreness],
-              ['Motivación', checkIn.motivation],
-            ].map(([label, value]) => (
-              <div key={String(label)} className="rounded-xl bg-ink-900/60 px-2 py-2.5">
-                <p className="metric text-lg text-ink-50">{value}</p>
-                <p className="text-[10px] uppercase tracking-wider text-ink-500">{label}</p>
+          <div className="space-y-2">
+            <div className="grid grid-cols-4 gap-2 text-center">
+              {(checkIn.scale === '0-10'
+                ? ([
+                    ['Horas', checkIn.sleep_hours],
+                    ['Sueño', checkIn.sleep],
+                    ['Energía', checkIn.energy],
+                    ['Fatiga', checkIn.fatigue],
+                  ] as const)
+                : ([
+                    ['Sueño', checkIn.sleep],
+                    ['Energía', checkIn.energy],
+                    ['Fatiga', checkIn.fatigue],
+                    ['Motivación', checkIn.motivation],
+                  ] as const)
+              ).map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-ink-900/60 px-2 py-2.5">
+                  {/* Un hueco se enseña como hueco: poner 0 sería inventarse la medida. */}
+                  <p className="metric text-lg text-ink-50">
+                    {value === null ? <span className="text-ink-600">—</span> : String(value).replace('.', ',')}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-wider text-ink-500">{label}</p>
+                </div>
+              ))}
+            </div>
+            {checkIn.scale === '0-10' ? (
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {(
+                  [
+                    ['Pie izq.', checkIn.pain_foot_left],
+                    ['Pie dcho.', checkIn.pain_foot_right],
+                    ['Muslo dcho.', checkIn.pain_thigh_right],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label} className="rounded-xl bg-ink-900/60 px-2 py-2.5">
+                    <p className="metric text-lg text-ink-50">
+                      {value === null ? <span className="text-ink-600">—</span> : value}
+                    </p>
+                    <p className="text-[10px] uppercase tracking-wider text-ink-500">{label}</p>
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : null}
+            <p className="text-[11px] text-ink-500">
+              {checkIn.scale === '0-10'
+                ? checkIn.cramp === true
+                  ? 'Hoy has marcado calambre. Apunta el detalle en Salud.'
+                  : checkIn.cramp === false
+                    ? 'Hoy sin calambres. Dolor de 0 a 10 por zona; «—» es sin dato.'
+                    : 'Dolor de 0 a 10 por zona. «—» es sin dato, no un cero.'
+                : 'Este check-in se guardó en la escala antigua de 1 a 5.'}
+            </p>
           </div>
         ) : (
           <ButtonLink href="/player/wellness" variant="secondary" className="w-full">

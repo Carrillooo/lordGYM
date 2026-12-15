@@ -517,16 +517,42 @@ export interface PersonalRecordRow {
   session_id: string | null;
 }
 
+/**
+ * Escala en la que se tomó un check-in. Los registros antiguos se tomaron de 1 a
+ * 5 y los nuevos de 0 a 10 (documento 05 del manual): un 3 no significa lo mismo
+ * en cada una, así que la escala viaja con la fila y nunca se mezclan al
+ * promediar ni al dibujar una tendencia.
+ */
+export type WellnessScale = '1-5' | '0-10';
+
+/**
+ * Check-in diario.
+ *
+ * Todas las medidas son opcionales a propósito: lo que no se midió se guarda
+ * como `null`, no como cero. Un cero es "no me dolía nada", que es un dato; un
+ * nulo es "no lo apunté", que no lo es.
+ */
 export interface WellnessLogRow {
   id: string;
   athlete_id: string;
   date: string;
-  sleep: number;
-  energy: number;
-  stress: number;
-  fatigue: number;
-  soreness: number;
-  motivation: number;
+  scale: WellnessScale;
+  /** Horas reales dormidas, con un decimal. */
+  sleep_hours: number | null;
+  /** Calidad del sueño. */
+  sleep: number | null;
+  energy: number | null;
+  fatigue: number | null;
+  /** Dolor por zona, cada pie y el muslo por separado: no se suman. */
+  pain_foot_left: number | null;
+  pain_foot_right: number | null;
+  pain_thigh_right: number | null;
+  /** Si hubo calambre ese día. El detalle vive en `symptom_events`. */
+  cramp: boolean | null;
+  /** Columnas de la escala 1–5, que ya no se piden pero no se borran. */
+  stress: number | null;
+  soreness: number | null;
+  motivation: number | null;
   note: string | null;
   created_at: string;
 }

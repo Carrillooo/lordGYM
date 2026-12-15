@@ -499,4 +499,35 @@ create index if not exists idx_test_results_athlete on test_results (athlete_id,
 create index if not exists idx_messages_thread on messages (thread_key, created_at);
 create index if not exists idx_notifications_user on notifications (user_id, created_at desc);
 create index if not exists idx_auth_sessions_user on auth_sessions (user_id, expires_at);
+
+/* ---------------------------------------------------------------------------
+ * Migración 2026-12 · el check-in pasa de 1–5 a 0–10 (documento 05).
+ *
+ * Es aditiva y reversible a propósito: no se borra ni se reescribe ninguna
+ * columna. Las tres medidas viejas que ya no se piden (estrés, dolor muscular
+ * global y motivación) se quedan donde están y sólo dejan de ser obligatorias,
+ * así que las filas antiguas siguen leyéndose tal cual se guardaron y
+ * deshacerlo es un «drop column» de lo nuevo.
+ *
+ * La escala viaja con la fila. Las filas que ya existían se marcan como «1-5»
+ * ANTES de poner el valor por defecto, para no etiquetar de 0–10 un registro
+ * que se tomó de 1 a 5.
+ * ------------------------------------------------------------------------- */
+alter table wellness_logs add column if not exists scale text;
+update wellness_logs set scale = '1-5' where scale is null;
+alter table wellness_logs alter column scale set default '0-10';
+alter table wellness_logs alter column scale set not null;
+
+alter table wellness_logs add column if not exists sleep_hours numeric(3,1);
+alter table wellness_logs add column if not exists pain_foot_left integer;
+alter table wellness_logs add column if not exists pain_foot_right integer;
+alter table wellness_logs add column if not exists pain_thigh_right integer;
+alter table wellness_logs add column if not exists cramp boolean;
+
+alter table wellness_logs alter column sleep drop not null;
+alter table wellness_logs alter column energy drop not null;
+alter table wellness_logs alter column fatigue drop not null;
+alter table wellness_logs alter column stress drop not null;
+alter table wellness_logs alter column soreness drop not null;
+alter table wellness_logs alter column motivation drop not null;
 `;

@@ -20,6 +20,19 @@ export default async function PlayerWellnessPage() {
     painHistory(athlete.id, 90, today),
   ]);
 
+  // Series para las gráficas: sólo escala 0–10 y sólo días con dato.
+  const serie = (campo: (row: (typeof history)[number]) => number | null) =>
+    history
+      .filter((row) => row.scale === '0-10')
+      .flatMap((row) => {
+        const value = campo(row);
+        return typeof value === 'number' ? [{ date: row.date, value }] : [];
+      });
+  const fatigas = serie((row) => row.fatigue);
+  const sueños = serie((row) => row.sleep);
+  const horas = serie((row) => row.sleep_hours);
+  const antiguos = history.filter((row) => row.scale !== '0-10').length;
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -37,24 +50,38 @@ export default async function PlayerWellnessPage() {
 
       <WellnessForm today={today} existing={existing} />
 
-      {history.length > 1 ? (
+      {/*
+        Las tendencias sólo dibujan los check-ins de 0 a 10 y sólo los días que
+        se apuntaron. Unir en una línea una nota de 1–5 con una de 0–10 daría
+        una curva falsa, y rellenar los huecos con cero dibujaría un descanso
+        perfecto cada día que se olvidó el check-in.
+      */}
+      {fatigas.length > 1 || sueños.length > 1 ? (
         <Card>
-          <CardHeader title="Tendencia de fatiga" subtitle="Últimos 30 días" />
-          <TrendChart
-            data={history.map((row) => ({ date: row.date, value: row.fatigue }))}
-            color="amber"
-            height={180}
-            variant="line"
-          />
-          <div className="mt-4">
-            <CardHeader title="Sueño" subtitle="Escala 1–5" className="mb-2" />
-            <TrendChart
-              data={history.map((row) => ({ date: row.date, value: row.sleep }))}
-              color="teal"
-              height={160}
-              variant="line"
-            />
-          </div>
+          {fatigas.length > 1 ? (
+            <>
+              <CardHeader title="Tendencia de fatiga" subtitle="0–10 · últimos 30 días" />
+              <TrendChart data={fatigas} color="amber" height={180} variant="line" />
+            </>
+          ) : null}
+          {sueños.length > 1 ? (
+            <div className="mt-4">
+              <CardHeader title="Calidad del sueño" subtitle="Escala 0–10" className="mb-2" />
+              <TrendChart data={sueños} color="teal" height={160} variant="line" />
+            </div>
+          ) : null}
+          {horas.length > 1 ? (
+            <div className="mt-4">
+              <CardHeader title="Horas dormidas" subtitle="Las reales" className="mb-2" />
+              <TrendChart data={horas} color="volt" height={160} variant="line" />
+            </div>
+          ) : null}
+          {antiguos > 0 ? (
+            <p className="mt-4 text-xs text-ink-500">
+              Hay {antiguos} {antiguos === 1 ? 'check-in' : 'check-ins'} de la escala antigua de 1 a 5 que no entran en
+              estas gráficas: no se pueden comparar con los de 0 a 10.
+            </p>
+          ) : null}
         </Card>
       ) : null}
 

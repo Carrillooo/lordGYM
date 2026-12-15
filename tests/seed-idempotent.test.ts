@@ -67,8 +67,10 @@ describe('arranques sucesivos', () => {
     await db().insert('workout_sessions', session);
 
     await db().insert('wellness_logs', {
-      id: newId(), athlete_id: athlete.id, date: todayKey(), sleep: 4, energy: 4,
-      stress: 2, fatigue: 2, soreness: 2, motivation: 5, note: null, created_at: now,
+      id: newId(), athlete_id: athlete.id, date: todayKey(), scale: '1-5' as const,
+      sleep_hours: null, sleep: 4, energy: 4, fatigue: 2,
+      pain_foot_left: null, pain_foot_right: null, pain_thigh_right: null, cramp: null,
+      stress: 2, soreness: 2, motivation: 5, note: null, created_at: now,
     });
 
     // --- Se reinicia el servidor unas cuantas veces --------------------------

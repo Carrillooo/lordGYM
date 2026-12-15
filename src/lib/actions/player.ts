@@ -134,17 +134,31 @@ export async function abandonSessionAction(formData: FormData): Promise<void> {
 export async function saveWellnessAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   try {
     const { athlete } = await requireAthleteAction();
+    // Vacío es vacío: no se convierte a 0, que sería afirmar que se midió.
+    const medida = (campo: string): string | undefined => {
+      const valor = formData.get(campo);
+      if (typeof valor !== 'string' || valor.trim() === '') return undefined;
+      return valor;
+    };
     const parsed = wellnessSchema.safeParse({
       date: formData.get('date'),
-      sleep: Number(formData.get('sleep')),
-      energy: Number(formData.get('energy')),
-      stress: Number(formData.get('stress')),
-      fatigue: Number(formData.get('fatigue')),
-      soreness: Number(formData.get('soreness')),
-      motivation: Number(formData.get('motivation')),
+      sleepHours: medida('sleepHours'),
+      sleep: medida('sleep'),
+      energy: medida('energy'),
+      fatigue: medida('fatigue'),
+      painFootLeft: medida('painFootLeft'),
+      painFootRight: medida('painFootRight'),
+      painThighRight: medida('painThighRight'),
+      cramp: formData.get('cramp') === 'si' ? true : formData.get('cramp') === 'no' ? false : undefined,
       note: formData.get('note'),
     });
-    if (!parsed.success) return errorState('Completa el check-in.', zodFieldErrors(parsed.error));
+    if (!parsed.success) {
+      // El motivo concreto va en el aviso, no un «revisa el formulario» que no
+      // dice qué revisar: el formulario no pinta errores campo a campo.
+      const errores = zodFieldErrors(parsed.error);
+      const primero = parsed.error.issues[0]?.message;
+      return errorState(primero ?? 'Revisa el check-in.', errores);
+    }
     await saveWellness(athlete.id, parsed.data);
     revalidatePath('/player/wellness');
     revalidatePath('/player');

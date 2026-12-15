@@ -11,7 +11,13 @@ import {
   suggestProgression,
 } from '@/lib/domain/metrics';
 import type { ExerciseMetric } from '@/lib/domain/exercise-metrics';
-import type { ExerciseRow, PersonalRecordRow, SessionSetRow, WorkoutSessionRow } from '@/types/db';
+import type {
+  ExerciseRow,
+  PersonalRecordRow,
+  SessionSetRow,
+  WellnessLogRow,
+  WorkoutSessionRow,
+} from '@/types/db';
 
 export interface ExerciseHistoryPoint {
   date: string;
@@ -190,8 +196,17 @@ export interface AthleteOverview {
   latestWeightKg: number | null;
   acwr: number | null;
   avgFatigue: number | null;
-  avgSoreness: number | null;
+  /** Calidad del sueño 0–10. Las horas van aparte: no son lo mismo. */
   avgSleep: number | null;
+  avgSleepHours: number | null;
+  /**
+   * Dolor medio de cada zona, por separado. No hay un «dolor» único a
+   * propósito: el manual pide pie izquierdo, pie derecho y muslo derecho como
+   * tres datos, y juntarlos borraría la asimetría, que es lo que importa.
+   */
+  avgPain: { footLeft: number | null; footRight: number | null; thighRight: number | null };
+  /** Días con calambre y días en los que la pregunta se contestó. */
+  cramps: { days: number; answered: number };
 }
 
 export async function athleteOverview(athleteId: string, today = todayKey()): Promise<AthleteOverview> {
@@ -244,9 +259,20 @@ export async function athleteOverview(athleteId: string, today = todayKey()): Pr
       ),
       today,
     ),
-    avgFatigue: average(wellness.map((w) => w.fatigue)),
-    avgSoreness: average(wellness.map((w) => w.soreness)),
-    avgSleep: average(wellness.map((w) => w.sleep)),
+    // Sólo los check-ins tomados de 0 a 10. Promediar junto a los antiguos de
+    // 1 a 5 daría un número con pinta de media y sin significado.
+    avgFatigue: average(medidas010(wellness, (w) => w.fatigue)),
+    avgSleep: average(medidas010(wellness, (w) => w.sleep)),
+    avgSleepHours: average(medidas010(wellness, (w) => w.sleep_hours)),
+    avgPain: {
+      footLeft: average(medidas010(wellness, (w) => w.pain_foot_left)),
+      footRight: average(medidas010(wellness, (w) => w.pain_foot_right)),
+      thighRight: average(medidas010(wellness, (w) => w.pain_thigh_right)),
+    },
+    cramps: {
+      days: wellness.filter((w) => w.scale === '0-10' && w.cramp === true).length,
+      answered: wellness.filter((w) => w.scale === '0-10' && w.cramp !== null).length,
+    },
   };
 }
 
@@ -304,4 +330,19 @@ export async function progressionSuggestion(
     shouldIncrease: result.shouldIncrease,
     reason: result.reason,
   };
+}
+
+/**
+ * Medidas de una lista de check-ins, quedándose sólo con las de la escala 0–10
+ * y descartando los huecos. Un valor ausente no entra en la media: si entrara
+ * como cero, dejar el dolor en blanco parecería no tener dolor.
+ */
+function medidas010(
+  logs: WellnessLogRow[],
+  campo: (log: WellnessLogRow) => number | null,
+): number[] {
+  return logs
+    .filter((log) => log.scale === '0-10')
+    .map(campo)
+    .filter((value): value is number => typeof value === 'number');
 }

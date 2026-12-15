@@ -98,10 +98,19 @@ export async function coachAlerts(coachId: string, today = todayKey()): Promise<
       );
     }
 
-    // Fatiga en los check-ins.
-    const fatigue = wellnessLogs.filter((w) => w.athlete_id === athleteId).map((w) => w.fatigue);
-    if (fatigue.length >= 3 && fatigue.reduce((a, b) => a + b, 0) / fatigue.length >= 4.2) {
-      push(athleteId, 'warning', 'Fatiga acumulada', 'Fatiga ≥ 4/5 de media en los check-ins de la última semana.');
+    // Fatiga en los check-ins. Sólo los de la escala 0–10 y sólo los días en que
+    // se apuntó: un hueco no es un cero, y mezclar escalas no daría una media.
+    const fatigue = wellnessLogs
+      .filter((w) => w.athlete_id === athleteId && w.scale === '0-10')
+      .map((w) => w.fatigue)
+      .filter((value): value is number => typeof value === 'number');
+    if (fatigue.length >= 3 && fatigue.reduce((a, b) => a + b, 0) / fatigue.length >= 7) {
+      push(
+        athleteId,
+        'warning',
+        'Fatiga acumulada',
+        'Fatiga 7/10 o más de media en los check-ins de la última semana. Es lo que ha apuntado, no un diagnóstico.',
+      );
     }
 
     // Pico de carga (ratio agudo:crónico).

@@ -106,20 +106,40 @@ describe('rangos', () => {
     expect(finishSessionSchema.safeParse({ ...base, sessionRpe: 8 }).success).toBe(true);
   });
 
-  it('rechaza valores de wellness fuera de 1–5', () => {
+  it('acepta el check-in de 0 a 10 y rechaza lo que se sale', () => {
     const base = {
       date: '2026-06-24',
-      sleep: 4,
-      energy: 4,
-      stress: 2,
-      fatigue: 2,
-      soreness: 2,
-      motivation: 4,
-      note: null,
+      sleepHours: 6.5,
+      sleep: 7,
+      energy: 6,
+      fatigue: 4,
+      painFootLeft: 0,
+      painFootRight: 3,
+      painThighRight: 2,
+      cramp: false,
+      note: undefined,
     };
     expect(wellnessSchema.safeParse(base).success).toBe(true);
-    expect(wellnessSchema.safeParse({ ...base, fatigue: 6 }).success).toBe(false);
-    expect(wellnessSchema.safeParse({ ...base, sleep: 0 }).success).toBe(false);
+    // El cero es un dato válido: «hoy no me dolía».
+    expect(wellnessSchema.safeParse({ ...base, sleep: 0 }).success).toBe(true);
+    expect(wellnessSchema.safeParse({ ...base, fatigue: 11 }).success).toBe(false);
+    expect(wellnessSchema.safeParse({ ...base, painFootRight: -1 }).success).toBe(false);
+    expect(wellnessSchema.safeParse({ ...base, sleepHours: 30 }).success).toBe(false);
+  });
+
+  it('deja en blanco lo que no se midió, pero no guarda un check-in entero vacío', () => {
+    // Sólo las horas: lo demás queda sin dato, no a cero.
+    const parcial = wellnessSchema.safeParse({ date: '2026-06-24', sleepHours: 5, sleep: '', energy: '', fatigue: '' });
+    expect(parcial.success).toBe(true);
+    if (parcial.success) {
+      expect(parcial.data.sleepHours).toBe(5);
+      expect(parcial.data.sleep).toBeUndefined();
+      expect(parcial.data.energy).toBeUndefined();
+      expect(parcial.data.fatigue).toBeUndefined();
+    }
+
+    const vacio = wellnessSchema.safeParse({ date: '2026-06-24', sleep: '', energy: '', fatigue: '', note: '' });
+    expect(vacio.success).toBe(false);
   });
 
   it('exige una fecha con formato YYYY-MM-DD', () => {

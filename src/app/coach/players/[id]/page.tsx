@@ -217,21 +217,50 @@ export default async function CoachPlayerDetailPage({
 
         <Card>
           <CardHeader
-            title="Wellness"
+            title="Check-ins"
             subtitle={
               overview.avgFatigue !== null
-                ? `Fatiga media ${overview.avgFatigue.toString().replace('.', ',')}/5 · Sueño ${
+                ? `Fatiga media ${overview.avgFatigue.toString().replace('.', ',')}/10 · Sueño ${
                     overview.avgSleep?.toString().replace('.', ',') ?? '—'
-                  }/5`
-                : 'Sin check-ins todavía'
+                  }/10 · ${overview.avgSleepHours?.toString().replace('.', ',') ?? '—'} h`
+                : 'Sin check-ins en la escala 0–10 todavía'
             }
           />
           <TrendChart
-            data={wellness.map((row) => ({ date: row.date, value: row.fatigue }))}
+            data={wellness.flatMap((row) =>
+              row.scale === '0-10' && typeof row.fatigue === 'number'
+                ? [{ date: row.date, value: row.fatigue }]
+                : [],
+            )}
             color="amber"
             height={200}
             variant="line"
           />
+          {/*
+            El dolor va por zona y no se promedia en uno solo: la asimetría
+            entre un pie y el otro es justo lo que la consulta mira.
+          */}
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+            {(
+              [
+                ['Pie izq.', overview.avgPain.footLeft],
+                ['Pie dcho.', overview.avgPain.footRight],
+                ['Muslo dcho.', overview.avgPain.thighRight],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-ink-900/60 px-2 py-2.5">
+                <dd className="metric text-lg text-ink-50">
+                  {value === null ? <span className="text-ink-600">—</span> : value.toString().replace('.', ',')}
+                </dd>
+                <dt className="text-[10px] uppercase tracking-wider text-ink-500">{label}</dt>
+              </div>
+            ))}
+          </dl>
+          {overview.cramps.answered > 0 ? (
+            <p className="mt-2 text-xs text-ink-500">
+              Calambres: {overview.cramps.days} de {overview.cramps.answered} días contestados.
+            </p>
+          ) : null}
           {pains.length > 0 ? (
             <ul className="mt-4 space-y-2">
               {pains.slice(0, 3).map((pain) => (
