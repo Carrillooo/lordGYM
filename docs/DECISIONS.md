@@ -402,3 +402,31 @@ puede hacer mientras se espera la consulta.
 Esto no es un diagnóstico ni una autorización para competir, y la aplicación lo
 dice en pantalla cada vez.
 
+## 23. Lo que no sabemos se dice, no se rellena con un cero
+
+Tres sitios donde la aplicación mentía por omisión:
+
+- **Carga semanal.** Sumaba `training_load_au ?? 0`, así que una semana sin
+  sesiones registradas salía como «0 AU», igual que una semana de descarga real.
+  Ahora es `null` y la tarjeta explica por qué: sin sesiones registradas, o
+  cuántas de ellas traen minutos y RPE. Ausencia no es descanso.
+- **Ratio agudo:crónico.** Se calculaba contando como 0 las sesiones sin RPE, y
+  su aviso decía «referencia ≤ 1,3», que se lee como un umbral de seguridad. No
+  lo hay. Ahora sólo entra la carga realmente registrada y el aviso dice lo que
+  es: un cambio relativo respecto a las cuatro semanas anteriores.
+- **Menú escolar.** Sólo existe del 15 al 21 de diciembre de 2026, que es lo que
+  publicó el centro (S9). Fuera de esas fechas la pantalla dice que no hay menú.
+  No se extrapola a enero ni se inventa un plato para que no quede un hueco. Lo
+  que viene del comedor se distingue en pantalla de una propuesta de casa.
+
+## 24. Las fuentes llevan su límite pegado
+
+`lib/science/sources.ts` guarda las diez referencias del manual con el diseño
+del estudio, la población y lo que **no** se puede concluir de cada una. S2, S3 y
+S10 son hockey patines de élite adulta: orientan, no fijan la carga de un
+juvenil. S4 revisa calambres asociados al ejercicio, no calambres en reposo.
+
+Dos reglas: no se inventan citas, y Ramón Riverola queda como inspiración
+metodológica general, nunca como autor ni avalista de un protocolo. Hay una
+prueba que lo comprueba.
+

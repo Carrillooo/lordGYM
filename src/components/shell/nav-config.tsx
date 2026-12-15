@@ -4,13 +4,13 @@ import {
   ClipboardList,
   Dumbbell,
   Home,
+  LayoutGrid,
   LineChart,
   ListChecks,
   MessageSquare,
   Settings,
   Timer,
   TrendingUp,
-  User,
   Users,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -42,7 +42,7 @@ export const PLAYER_NAV: NavItem[] = [
   { href: '/player/calendar', label: 'Calendario', icon: <CalendarDays className="h-5 w-5" /> },
   { href: '/player/today', label: 'Entrenar', icon: <Dumbbell className="h-5 w-5" /> },
   { href: '/player/progress', label: 'Progreso', icon: <LineChart className="h-5 w-5" /> },
-  { href: '/player/profile', label: 'Perfil', icon: <User className="h-5 w-5" /> },
+  { href: '/player/mas', label: 'Más', icon: <LayoutGrid className="h-5 w-5" /> },
 ];
 
 export function isActive(pathname: string, item: NavItem): boolean {
