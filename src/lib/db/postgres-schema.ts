@@ -162,6 +162,41 @@ create table if not exists symptom_events (
   created_at timestamptz not null default now()
 );
 
+create table if not exists match_logs (
+  id uuid primary key default gen_random_uuid(),
+  athlete_id uuid not null references athletes (id) on delete cascade,
+  date date not null,
+  opponent text not null,
+  category text,
+  competition text,
+  home boolean,
+  minutes integer check (minutes >= 0),
+  goals integer check (goals >= 0),
+  shots_on_goal integer check (shots_on_goal >= 0),
+  shot_attempts integer check (shot_attempts >= 0),
+  clean_steals integer check (clean_steals >= 0),
+  failed_steals integer check (failed_steals >= 0),
+  fouls integer check (fouls >= 0),
+  cards integer check (cards >= 0),
+  rpe smallint check (rpe between 0 and 10),
+  pain_before smallint check (pain_before between 0 and 10),
+  pain_during smallint check (pain_during between 0 and 10),
+  pain_after smallint check (pain_after between 0 and 10),
+  note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists match_reviews (
+  id uuid primary key default gen_random_uuid(),
+  match_id uuid not null references match_logs (id) on delete cascade,
+  athlete_id uuid not null references athletes (id) on delete cascade,
+  phase text not null check (phase in ('defensiva', 'ofensiva')),
+  situation text not null,
+  answer text not null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists workouts (
   id uuid primary key default gen_random_uuid(),
   coach_id uuid not null references coaches (id) on delete cascade,
@@ -415,6 +450,8 @@ create index if not exists idx_session_sets_exercise on session_sets (session_ex
 create index if not exists idx_exercise_media_coach on exercise_media (coach_id);
 create index if not exists idx_clinical_guidance_athlete on clinical_guidance (athlete_id);
 create index if not exists idx_symptom_events_athlete on symptom_events (athlete_id, date desc);
+create index if not exists idx_match_logs_athlete on match_logs (athlete_id, date desc);
+create index if not exists idx_match_reviews_match on match_reviews (match_id);
 create index if not exists idx_workout_exercises_workout on workout_exercises (workout_id, position);
 create index if not exists idx_workout_sets_exercise on workout_sets (workout_exercise_id, set_index);
 create index if not exists idx_records_athlete on personal_records (athlete_id, exercise_id);

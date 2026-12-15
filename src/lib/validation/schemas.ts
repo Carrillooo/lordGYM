@@ -219,6 +219,39 @@ export const symptomSchema = z.object({
   note: optionalString,
 });
 
+/** Contador opcional: vacío = desconocido, nunca cero. */
+const contador = optionalNumber.pipe(z.number().int().min(0).max(999).optional());
+const escala010 = optionalNumber.pipe(z.number().int().min(0).max(10).optional());
+
+export const matchSchema = z.object({
+  matchId: optionalString,
+  date: dateKeySchema,
+  opponent: z.string().trim().min(1).max(80),
+  category: optionalString,
+  competition: optionalString,
+  home: z.boolean().optional(),
+  minutes: optionalNumber.pipe(z.number().int().min(0).max(300).optional()),
+  goals: contador,
+  shotsOnGoal: contador,
+  shotAttempts: contador,
+  cleanSteals: contador,
+  failedSteals: contador,
+  fouls: contador,
+  cards: contador,
+  rpe: escala010,
+  painBefore: escala010,
+  painDuring: escala010,
+  painAfter: escala010,
+  note: optionalString,
+});
+
+export const matchReviewSchema = z.object({
+  matchId: z.string().trim().min(1),
+  phase: z.enum(['defensiva', 'ofensiva']),
+  situation: z.string().trim().min(1).max(60),
+  answer: z.string().trim().min(1).max(2000),
+});
+
 export const painSchema = z.object({
   date: dateKeySchema,
   bodyPart: z.string().trim().min(1).max(60),

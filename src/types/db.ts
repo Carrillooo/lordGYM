@@ -249,6 +249,64 @@ export interface SymptomEventRow {
   created_at: string;
 }
 
+/**
+ * Ficha de partido.
+ *
+ * Casi todo es `number | null` a propósito: si no hay vídeo ni minutos fiables,
+ * el dato se marca como desconocido en vez de apuntar un cero. Las tasas
+ * (acierto de tiro, robos por minuto) sólo se calculan cuando se conoce el
+ * denominador: ver `lib/domain/match.ts`.
+ *
+ * Un cambio de categoría no es una caída de rendimiento, por eso `category` se
+ * guarda en cada partido y no sólo en el perfil.
+ */
+export interface MatchLogRow {
+  id: string;
+  athlete_id: string;
+  date: string;
+  opponent: string;
+  /** Categoría en la que se jugó ese partido. */
+  category: string | null;
+  competition: string | null;
+  home: boolean | null;
+  /** Minutos aproximados. `null` si no son fiables. */
+  minutes: number | null;
+  goals: number | null;
+  shots_on_goal: number | null;
+  shot_attempts: number | null;
+  clean_steals: number | null;
+  failed_steals: number | null;
+  fouls: number | null;
+  cards: number | null;
+  /** Esfuerzo percibido 0–10. */
+  rpe: number | null;
+  pain_before: number | null;
+  pain_during: number | null;
+  pain_after: number | null;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type MatchPhase = 'defensiva' | 'ofensiva';
+
+/**
+ * Revisión de una acción concreta del partido.
+ *
+ * Son preguntas para responderse uno mismo viendo el vídeo propio. La
+ * aplicación nunca pide subir vídeo de otros menores: aquí sólo se escribe.
+ */
+export interface MatchReviewRow {
+  id: string;
+  match_id: string;
+  athlete_id: string;
+  phase: MatchPhase;
+  /** Situación del manual: «1 contra 1», «Amago rival»… */
+  situation: string;
+  answer: string;
+  created_at: string;
+}
+
 export interface WorkoutRow {
   id: string;
   coach_id: string;
@@ -524,6 +582,8 @@ export interface Tables {
   exercise_media: ExerciseMediaRow;
   clinical_guidance: ClinicalGuidanceRow;
   symptom_events: SymptomEventRow;
+  match_logs: MatchLogRow;
+  match_reviews: MatchReviewRow;
   workouts: WorkoutRow;
   workout_exercises: WorkoutExerciseRow;
   workout_sets: WorkoutSetRow;
@@ -562,6 +622,8 @@ export const TABLE_NAMES: TableName[] = [
   'exercise_media',
   'clinical_guidance',
   'symptom_events',
+  'match_logs',
+  'match_reviews',
   'workouts',
   'workout_exercises',
   'workout_sets',

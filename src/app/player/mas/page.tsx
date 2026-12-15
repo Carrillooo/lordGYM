@@ -6,6 +6,7 @@ import {
   HeartPulse,
   MessageSquare,
   Stethoscope,
+  Swords,
   User,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -34,6 +35,12 @@ const ENTRADAS: Entrada[] = [
     label: 'Bienestar',
     description: 'Sueño, energía, fatiga, dolor y calambres.',
     icon: <HeartPulse className="h-5 w-5" />,
+  },
+  {
+    href: '/player/partidos',
+    label: 'Partidos',
+    description: 'Ficha de partido y revisión del vídeo.',
+    icon: <Swords className="h-5 w-5" />,
   },
   {
     href: '/player/nutricion',
