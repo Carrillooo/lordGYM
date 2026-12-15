@@ -2,21 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAthleteAction } from '@/lib/auth/guards';
-import { importMenus, type ImportSummary } from '@/lib/services/school-menus';
-import { parseMenuCsv, type ParsedMenuRow, type RejectedRow } from '@/lib/nutrition/csv';
+import { importMenus } from '@/lib/services/school-menus';
+import { parseMenuCsv } from '@/lib/nutrition/csv';
+import type { MenuImportState } from './import-state';
 import { fromException } from './state';
 
-export interface MenuImportState {
-  status: 'idle' | 'preview' | 'done' | 'error';
-  message?: string;
-  /** El CSV leído, para poder confirmar sin volver a subir el fichero. */
-  csv?: string;
-  rows?: ParsedMenuRow[];
-  rejected?: RejectedRow[];
-  summary?: ImportSummary;
-}
-
-export const idleImportState: MenuImportState = { status: 'idle' };
 
 const MAX_BYTES = 256 * 1024;
 

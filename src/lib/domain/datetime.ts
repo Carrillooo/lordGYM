@@ -172,3 +172,59 @@ export function ageFromBirthDate(birthDate: string | null, today = todayKey()): 
   if (monthDelta < 0 || (monthDelta === 0 && ref.getUTCDate() < born.getUTCDate())) age -= 1;
   return age >= 0 && age < 130 ? age : null;
 }
+
+/**
+ * Minutos de desfase de una zona horaria en un instante concreto.
+ *
+ * Positivo al este de Greenwich. En Madrid son +60 en invierno y +120 en
+ * verano, y este cálculo lo saca del propio `Intl` en lugar de suponerlo.
+ */
+function offsetMinutes(instant: Date, timeZone: string): number {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(instant);
+  const valor = (tipo: string) => Number(partes.find((parte) => parte.type === tipo)?.value ?? '0');
+  const comoUtc = Date.UTC(
+    valor('year'),
+    valor('month') - 1,
+    valor('day'),
+    valor('hour') % 24,
+    valor('minute'),
+    valor('second'),
+  );
+  return (comoUtc - instant.getTime()) / 60000;
+}
+
+/**
+ * Convierte una hora de reloj local (`2027-03-28`, `03:30`) en un instante UTC.
+ *
+ * Dos pasadas, porque el desfase depende del propio instante: la primera da
+ * una aproximación y la segunda la corrige en los días de cambio de hora. En
+ * la madrugada en que el reloj se adelanta hay horas que no existen; el
+ * resultado cae justo después del salto. En la que se atrasa hay horas que
+ * ocurren dos veces y se devuelve la primera.
+ */
+export function zonedToUtc(dateKey: string, time: string, timeZone: string = DEFAULT_TIMEZONE): string {
+  const ingenuo = Date.parse(`${dateKey}T${time.length === 5 ? `${time}:00` : time}Z`);
+  if (Number.isNaN(ingenuo)) throw new Error(`Hora no válida: ${dateKey} ${time}`);
+  let instante = ingenuo - offsetMinutes(new Date(ingenuo), timeZone) * 60000;
+  instante = ingenuo - offsetMinutes(new Date(instante), timeZone) * 60000;
+  return new Date(instante).toISOString();
+}
+
+/** Hora de reloj (`HH:MM`) de un instante UTC en la zona indicada. */
+export function utcToZonedTime(iso: string, timeZone: string = DEFAULT_TIMEZONE): string {
+  return new Intl.DateTimeFormat('es-ES', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
+}

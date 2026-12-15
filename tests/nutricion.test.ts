@@ -116,6 +116,29 @@ describe('lectura del CSV', () => {
     expect(rows).toEqual([]);
     expect(rejected[0].reason).toMatch(/fecha.*comida/i);
   });
+
+  it('acepta un menú por platos y los une en una sola comida', () => {
+    const csv = [
+      'Fecha;Primer plato;Segundo plato;Postre',
+      '22/12/2026;Crema de calabaza;Pollo al horno con patata;Fruta de temporada',
+      '23/12/2026;Lentejas;;Yogur',
+      '24/12/2026;;;Fruta',
+    ].join('\n');
+    const { rows, rejected } = parseMenuCsv(csv);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].lunch).toBe('Crema de calabaza, Pollo al horno con patata; Fruta de temporada');
+    expect(rows[1].lunch).toBe('Lentejas; Yogur');
+    // Sin primero ni segundo no hay comida: un postre suelto no es una comida.
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].line).toBe(4);
+    expect(rejected[0].reason).toMatch(/primero/i);
+  });
+
+  it('si hay «comida» y platos, manda «comida»', () => {
+    const csv = ['fecha,comida,primero,segundo', '2026-12-22,Lo que puso el colegio,Sopa,Merluza'].join('\n');
+    const { rows } = parseMenuCsv(csv);
+    expect(rows[0].lunch).toBe('Lo que puso el colegio');
+  });
 });
 
 describe('importar menús', () => {

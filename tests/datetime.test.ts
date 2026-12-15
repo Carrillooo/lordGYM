@@ -120,3 +120,27 @@ describe('códigos de entrenador', () => {
     expect(threadKey('coach-1', 'athlete-2')).toBe('coach-1:athlete-2');
   });
 });
+
+describe('zonedToUtc', () => {
+  it('respeta el horario de verano de Madrid', async () => {
+    const { zonedToUtc, utcToZonedTime } = await import('@/lib/domain/datetime');
+
+    // Invierno: Madrid va una hora por delante de UTC.
+    expect(zonedToUtc('2026-12-15', '19:45')).toBe('2026-12-15T18:45:00.000Z');
+    // Verano: dos horas.
+    expect(zonedToUtc('2027-07-15', '19:45')).toBe('2027-07-15T17:45:00.000Z');
+
+    // El día del cambio, 28 de marzo de 2027: a las 02:00 el reloj salta a las 03:00.
+    expect(zonedToUtc('2027-03-27', '19:45')).toBe('2027-03-27T18:45:00.000Z');
+    expect(zonedToUtc('2027-03-28', '19:45')).toBe('2027-03-28T17:45:00.000Z');
+
+    // Y vuelta: el 31 de octubre de 2027 se atrasa.
+    expect(zonedToUtc('2027-10-30', '19:45')).toBe('2027-10-30T17:45:00.000Z');
+    expect(zonedToUtc('2027-10-31', '19:45')).toBe('2027-10-31T18:45:00.000Z');
+
+    // Ida y vuelta: la hora de reloj se conserva a los dos lados del cambio.
+    for (const dia of ['2026-12-15', '2027-03-28', '2027-07-15', '2027-10-31']) {
+      expect(utcToZonedTime(zonedToUtc(dia, '19:45'))).toBe('19:45');
+    }
+  });
+});

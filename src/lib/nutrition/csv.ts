@@ -48,6 +48,36 @@ const COLUMNAS: Record<string, keyof ParsedMenuRow> = {
   note: 'note',
 };
 
+/**
+ * Cabeceras de un menú servido por platos. Muchos comedores publican «primero»,
+ * «segundo» y «postre» en columnas distintas en lugar de una sola «comida», así
+ * que se aceptan y se unen en una línea en vez de rechazar el fichero entero.
+ */
+const PLATOS: Record<string, 'primero' | 'segundo' | 'postre'> = {
+  primero: 'primero',
+  'primer plato': 'primero',
+  'plato 1': 'primero',
+  entrante: 'primero',
+  segundo: 'segundo',
+  'segundo plato': 'segundo',
+  'plato 2': 'segundo',
+  principal: 'segundo',
+  postre: 'postre',
+  postres: 'postre',
+};
+
+/**
+ * Une primero, segundo y postre en una sola comida legible. Si falta alguno no
+ * se inventa: simplemente no aparece.
+ */
+function componerComida(primero: string, segundo: string, postre: string): string {
+  const principales = [primero, segundo].filter((plato) => plato !== '').join(', ');
+  // Un postre suelto no es la comida del mediodía: antes que inventarla, la fila
+  // se rechaza y el usuario ve qué línea le falta por completar.
+  if (principales === '') return '';
+  return postre === '' ? principales : `${principales}; ${postre}`;
+}
+
 /** Una línea CSV, respetando las comillas dobles. */
 export function splitCsvLine(line: string): string[] {
   const campos: string[] = [];
@@ -125,14 +155,17 @@ export function parseMenuCsv(text: string): ParseResult {
   const indiceCabecera = lineas.findIndex((linea) => linea.trim() !== '');
   if (indiceCabecera === -1) return { rows, rejected };
 
-  const cabeceras = splitCsvLine(lineas[indiceCabecera]).map((cabecera) => COLUMNAS[normaliza(cabecera)] ?? null);
-  if (!cabeceras.includes('date') || !cabeceras.includes('lunch')) {
+  const crudas = splitCsvLine(lineas[indiceCabecera]).map((cabecera) => normaliza(cabecera));
+  const cabeceras = crudas.map((cabecera) => COLUMNAS[cabecera] ?? null);
+  const platos = crudas.map((cabecera) => PLATOS[cabecera] ?? null);
+  const porPlatos = platos.includes('primero') || platos.includes('segundo');
+  if (!cabeceras.includes('date') || !(cabeceras.includes('lunch') || porPlatos)) {
     return {
       rows,
       rejected: [
         {
           line: indiceCabecera + 1,
-          reason: 'La cabecera debe incluir al menos las columnas «fecha» y «comida».',
+          reason: 'La cabecera debe incluir «fecha» y, o bien «comida», o bien «primero» y «segundo».',
           raw: lineas[indiceCabecera],
         },
       ],
@@ -157,9 +190,19 @@ export function parseMenuCsv(text: string): ParseResult {
       rejected.push({ line, reason: `Fecha no válida: «${valor('date')}».`, raw });
       continue;
     }
-    const lunch = valor('lunch');
+    const plato = (cual: 'primero' | 'segundo' | 'postre'): string => {
+      const indice = platos.indexOf(cual);
+      return indice === -1 ? '' : (campos[indice] ?? '');
+    };
+
+    const directa = valor('lunch');
+    const lunch = directa !== '' ? directa : componerComida(plato('primero'), plato('segundo'), plato('postre'));
     if (lunch === '') {
-      rejected.push({ line, reason: 'Falta la comida.', raw });
+      rejected.push({
+        line,
+        reason: porPlatos ? 'Falta el primero y el segundo.' : 'Falta la comida.',
+        raw,
+      });
       continue;
     }
     const origin = parseOrigin(valor('origin'));

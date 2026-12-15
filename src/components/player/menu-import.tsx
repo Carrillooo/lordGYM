@@ -1,7 +1,8 @@
 'use client';
 
 import { useActionState } from 'react';
-import { importMenuAction, idleImportState } from '@/lib/actions/menus';
+import { importMenuAction } from '@/lib/actions/menus';
+import { idleImportState } from '@/lib/actions/import-state';
 import { Alert, Badge, Card, CardHeader } from '@/components/ui/primitives';
 import { Field, Input, SubmitButton, Textarea } from '@/components/ui/form';
 import { formatLongDate } from '@/lib/domain/datetime';
@@ -21,7 +22,7 @@ export function MenuImport() {
     <Card className="p-4">
       <CardHeader
         title="Importar menú"
-        subtitle="Un CSV con las columnas fecha, origen, comida, merienda_cena y nota."
+        subtitle="Un CSV con las columnas fecha, origen, comida, merienda_cena y nota. Si tu comedor publica primero, segundo y postre en columnas aparte, también vale."
       />
 
       <form action={action} className="mt-4 space-y-4">

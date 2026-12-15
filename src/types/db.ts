@@ -333,6 +333,47 @@ export interface SchoolMenuRow {
   updated_at: string;
 }
 
+export type CalendarEventKind = 'partido' | 'entrenamiento' | 'colegio' | 'otro';
+
+/**
+ * Estado de un evento.
+ *
+ * `propuesto` es lo que llega de una importación sin confirmar; `confirmado`
+ * lo que ya se sabe seguro; `completado` lo que pasó; `omitido` lo que no se
+ * hizo, y `bloqueado` lo que la pauta clínica no permite todavía.
+ */
+export type CalendarEventState = 'propuesto' | 'confirmado' | 'completado' | 'omitido' | 'bloqueado';
+
+/**
+ * Un evento del calendario del jugador.
+ *
+ * `source` + `external_id` hacen la importación idempotente. Reimportar nunca
+ * pisa un evento ya `completado`: lo que pasó, pasó.
+ *
+ * Una cancelación no borra la fila: `cancelled` queda en `true` para que se
+ * vea que ese día hubo algo y se anuló, en lugar de dejar un hueco mudo.
+ */
+export interface CalendarEventRow {
+  id: string;
+  athlete_id: string;
+  source: string;
+  external_id: string;
+  kind: CalendarEventKind;
+  state: CalendarEventState;
+  title: string;
+  location: string | null;
+  /** Instante UTC. */
+  starts_at: string;
+  ends_at: string | null;
+  all_day: boolean;
+  /** Día natural en Europe/Madrid, para buscar por día sin recalcular zonas. */
+  date: string;
+  cancelled: boolean;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WorkoutRow {
   id: string;
   coach_id: string;
@@ -611,6 +652,7 @@ export interface Tables {
   match_logs: MatchLogRow;
   match_reviews: MatchReviewRow;
   school_menus: SchoolMenuRow;
+  calendar_events: CalendarEventRow;
   workouts: WorkoutRow;
   workout_exercises: WorkoutExerciseRow;
   workout_sets: WorkoutSetRow;
@@ -652,6 +694,7 @@ export const TABLE_NAMES: TableName[] = [
   'match_logs',
   'match_reviews',
   'school_menus',
+  'calendar_events',
   'workouts',
   'workout_exercises',
   'workout_sets',

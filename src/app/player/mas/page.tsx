@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {
   Apple,
   BookOpen,
+  CalendarRange,
   ChevronRight,
   HeartPulse,
   MessageSquare,
@@ -35,6 +36,12 @@ const ENTRADAS: Entrada[] = [
     label: 'Bienestar',
     description: 'Sueño, energía, fatiga, dolor y calambres.',
     icon: <HeartPulse className="h-5 w-5" />,
+  },
+  {
+    href: '/player/calendario',
+    label: 'Calendario',
+    description: 'Partidos y entrenamientos importados, con su estado.',
+    icon: <CalendarRange className="h-5 w-5" />,
   },
   {
     href: '/player/partidos',
