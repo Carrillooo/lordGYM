@@ -200,6 +200,55 @@ export interface ClinicalGuidanceRow {
   updated_at: string;
 }
 
+/** Zona exacta, con lado. El manual pide pie izquierdo, derecho y muslo por separado. */
+export type SymptomRegion =
+  | 'pie_izquierdo'
+  | 'pie_derecho'
+  | 'muslo_derecho'
+  | 'muslo_izquierdo'
+  | 'gemelo_derecho'
+  | 'gemelo_izquierdo'
+  | 'otra';
+
+export type SymptomKind = 'calambre' | 'dolor' | 'presion' | 'quemazon' | 'hormigueo' | 'otro';
+
+/**
+ * Un síntoma concreto, tal y como apareció.
+ *
+ * Se registra sólo cuando surge por su cuenta: nunca se provoca el dolor para
+ * medirlo. Es material para llevar a la consulta, no un diagnóstico, y no se
+ * suma con nada para producir una «nota» de aptitud.
+ *
+ * `intensity` va de 0 a 10. Los campos que no se sepan quedan en `null`, que no
+ * es lo mismo que cero.
+ */
+export interface SymptomEventRow {
+  id: string;
+  athlete_id: string;
+  /** Día natural (`YYYY-MM-DD`). */
+  date: string;
+  /** Hora aproximada `HH:MM`, si se recuerda. */
+  time: string | null;
+  /** Qué estaba haciendo: entrenamiento, partido, reposo, andando... */
+  activity: string | null;
+  region: SymptomRegion;
+  kind: SymptomKind;
+  /** 0 = ninguno, 10 = el peor imaginable. `null` si no se valoró. */
+  intensity: number | null;
+  /** Cuánto duró, en minutos. `null` si no se sabe. */
+  duration_minutes: number | null;
+  /** Qué ocurrió al parar o cambiar de postura. */
+  on_stopping: string | null;
+  /** Hormigueo, debilidad o hinchazón acompañantes. `null` = no se preguntó. */
+  tingling: boolean | null;
+  weakness: boolean | null;
+  swelling: boolean | null;
+  /** Calzado, cordones, superficie. */
+  footwear: string | null;
+  note: string | null;
+  created_at: string;
+}
+
 export interface WorkoutRow {
   id: string;
   coach_id: string;
@@ -474,6 +523,7 @@ export interface Tables {
   exercises: ExerciseRow;
   exercise_media: ExerciseMediaRow;
   clinical_guidance: ClinicalGuidanceRow;
+  symptom_events: SymptomEventRow;
   workouts: WorkoutRow;
   workout_exercises: WorkoutExerciseRow;
   workout_sets: WorkoutSetRow;
@@ -511,6 +561,7 @@ export const TABLE_NAMES: TableName[] = [
   'exercises',
   'exercise_media',
   'clinical_guidance',
+  'symptom_events',
   'workouts',
   'workout_exercises',
   'workout_sets',

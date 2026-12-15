@@ -430,3 +430,22 @@ Dos reglas: no se inventan citas, y Ramón Riverola queda como inspiración
 metodológica general, nunca como autor ni avalista de un protocolo. Hay una
 prueba que lo comprueba.
 
+## 25. El mapa de síntomas va en su propia tabla
+
+El manual (documento 06) pide registrar cada síntoma con zona exacta y lado,
+tipo, intensidad 0–10, inicio y duración, qué ocurrió al parar, si lo acompañaba
+hormigueo, debilidad o hinchazón, y el calzado o la superficie. Eso no cabe en
+`pain_logs`, que guarda una zona, un lado y una intensidad 1–10.
+
+Se añade `symptom_events` en vez de reescribir `pain_logs` porque cambiar la
+escala de una tabla con datos ya guardados exige una migración reversible y una
+copia de seguridad, y no se hace de paso. `pain_logs` sigue funcionando y la
+pantalla de Salud enseña ambas cosas, separadas.
+
+Todo campo que no se sepa se guarda como `null`. Un `0` en intensidad significa
+«no dolía»; un hueco significa «no se valoró», y la pantalla escribe «sin
+valorar» en vez de un número. Las casillas de hormigueo, debilidad e hinchazón
+se envían sólo si se marcan: que nadie haya preguntado no es un «no».
+
+Nada de esto se suma para producir una nota de aptitud. No hay semáforo.
+

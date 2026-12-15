@@ -13,13 +13,14 @@ import {
   startSession,
   type FinishSummary,
 } from '@/lib/services/sessions';
-import { saveBodyweight, savePain, saveWellness } from '@/lib/services/wellness';
+import { deleteSymptom, saveBodyweight, savePain, saveSymptom, saveWellness } from '@/lib/services/wellness';
 import { removeIfOwned } from '@/lib/media';
 import {
   bodyweightSchema,
   finishSessionSchema,
   logSetSchema,
   painSchema,
+  symptomSchema,
   wellnessSchema,
 } from '@/lib/validation/schemas';
 import { errorState, fromException, successState, zodFieldErrors, type ActionState } from './state';
@@ -170,6 +171,48 @@ export async function savePainAction(_prev: ActionState, formData: FormData): Pr
   } catch (error) {
     return fromException(error);
   }
+}
+
+/**
+ * Registra un síntoma. Sólo cuando aparece por su cuenta: la pantalla no pide
+ * reproducir el dolor para medirlo.
+ *
+ * Las casillas sin marcar se envían como `undefined`, no como `false`: que
+ * nadie haya preguntado por el hormigueo no es lo mismo que no haberlo tenido.
+ */
+export async function saveSymptomAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const { athlete } = await requireAthleteAction();
+    const marcada = (key: string) => (formData.get(key) === 'on' ? true : undefined);
+    const parsed = symptomSchema.safeParse({
+      date: formData.get('date'),
+      time: formData.get('time'),
+      activity: formData.get('activity'),
+      region: formData.get('region'),
+      kind: formData.get('kind'),
+      intensity: formData.get('intensity'),
+      durationMinutes: formData.get('durationMinutes'),
+      onStopping: formData.get('onStopping'),
+      tingling: marcada('tingling'),
+      weakness: marcada('weakness'),
+      swelling: marcada('swelling'),
+      footwear: formData.get('footwear'),
+      note: formData.get('note'),
+    });
+    if (!parsed.success) return errorState('Revisa el registro.', zodFieldErrors(parsed.error));
+    await saveSymptom(athlete.id, parsed.data);
+    revalidatePath('/player/salud');
+    revalidatePath('/player/wellness');
+    return successState('Registrado. Llévalo a la consulta.');
+  } catch (error) {
+    return fromException(error);
+  }
+}
+
+export async function deleteSymptomAction(formData: FormData): Promise<void> {
+  const { athlete } = await requireAthleteAction();
+  await deleteSymptom(athlete.id, String(formData.get('symptomId') ?? ''));
+  revalidatePath('/player/salud');
 }
 
 export async function saveBodyweightAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

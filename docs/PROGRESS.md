@@ -9,8 +9,8 @@ Todo lo que sigue está comprobado en esta misma entrega:
 ```
 npm run lint       ✓ sin errores ni avisos
 npm run typecheck  ✓ TypeScript estricto
-npm test           ✓ 71 tests (incluye el ciclo completo, en local y en PostgreSQL)
-npm run build      ✓ 37 rutas, sin avisos
+npm test           ✓ 72 tests (incluye el ciclo completo, en local y en PostgreSQL)
+npm run build      ✓ 38 rutas, sin avisos
 ```
 
 Además se ha recorrido la aplicación con un navegador real (Chromium, iPhone 390
@@ -287,8 +287,10 @@ pliometría o tests. Sin pauta registrada no hay permiso. La pauta la registra e
 entrenador con fecha y profesional, y cada exigencia se desbloquea por separado.
 Movilidad, prevención y rehabilitación nunca se bloquean. Ver DECISIONS §22.
 
-**Salud (`/player/salud`).** Lo que el jugador ha registrado, qué preguntar en la
-consulta, y cuándo detenerse y llamar al 112.
+**Salud (`/player/salud`).** Mapa de síntomas con zona y lado, tipo, intensidad
+0–10, duración, qué pasó al parar, hormigueo/debilidad/hinchazón y calzado. Lo
+que no se sepa queda sin dato, no en cero. Además: qué preguntar en la consulta
+y cuándo detenerse y llamar al 112. Ver DECISIONS §25.
 
 **Carga sRPE (documento 05).** Minutos × RPE, en unidades arbitrarias. Una semana
 sin sesiones registradas es `null`, no 0, y la tarjeta dice cuántas sesiones
@@ -313,11 +315,11 @@ Por orden de valor:
    TZID y RRULE, cancelaciones y solapes. Hoy el calendario sigue siendo el de
    asignaciones. Sin datos que importar todavía: la consulta de solo lectura al
    Google Calendar del 1/12/2026 al 30/06/2027 devolvió 0 eventos.
-2. **Diario del atleta en escala 0–10.** El manual pide horas reales de sueño
-   más calidad 0–10, dolor por pie izquierdo, derecho y muslo derecho por
-   separado, y calambres con localización, postura, duración y recuperación.
-   Hoy `wellness_logs` usa 1–5 y `pain_logs` una sola región. Cambiar la escala
-   toca datos ya guardados: necesita migración reversible, no un `ALTER` a pelo.
+2. **Diario diario en escala 0–10.** El mapa de síntomas ya está (§25). Falta
+   el check-in: el manual pide horas reales de sueño más calidad 0–10, y
+   energía, fatiga y esfuerzo también 0–10. Hoy `wellness_logs` usa 1–5.
+   Cambiar la escala toca datos ya guardados: necesita migración reversible y
+   copia de seguridad, no un `ALTER` a pelo.
 3. **Partidos y táctica (documento 05).** Ficha de partido con rival, minutos,
    goles, tiros, robos limpios, intentos fallidos y tarjetas, tasas sólo con
    denominador válido, y la revisión de 3 acciones defensivas y 2 ofensivas.

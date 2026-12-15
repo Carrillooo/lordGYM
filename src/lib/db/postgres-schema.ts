@@ -143,6 +143,25 @@ create table if not exists clinical_guidance (
   unique (athlete_id)
 );
 
+create table if not exists symptom_events (
+  id uuid primary key default gen_random_uuid(),
+  athlete_id uuid not null references athletes (id) on delete cascade,
+  date date not null,
+  time text,
+  activity text,
+  region text not null,
+  kind text not null,
+  intensity smallint check (intensity between 0 and 10),
+  duration_minutes integer check (duration_minutes >= 0),
+  on_stopping text,
+  tingling boolean,
+  weakness boolean,
+  swelling boolean,
+  footwear text,
+  note text,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists workouts (
   id uuid primary key default gen_random_uuid(),
   coach_id uuid not null references coaches (id) on delete cascade,
@@ -395,6 +414,7 @@ create index if not exists idx_session_exercises_exercise on session_exercises (
 create index if not exists idx_session_sets_exercise on session_sets (session_exercise_id);
 create index if not exists idx_exercise_media_coach on exercise_media (coach_id);
 create index if not exists idx_clinical_guidance_athlete on clinical_guidance (athlete_id);
+create index if not exists idx_symptom_events_athlete on symptom_events (athlete_id, date desc);
 create index if not exists idx_workout_exercises_workout on workout_exercises (workout_id, position);
 create index if not exists idx_workout_sets_exercise on workout_sets (workout_exercise_id, set_index);
 create index if not exists idx_records_athlete on personal_records (athlete_id, exercise_id);

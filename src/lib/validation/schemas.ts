@@ -191,6 +191,34 @@ export const clinicalGuidanceSchema = z
     path: ['professional'],
   });
 
+/**
+ * Un síntoma tal y como apareció. Casi todo es opcional a propósito: si no se
+ * sabe la duración, se guarda nula, no como cero.
+ */
+export const symptomSchema = z.object({
+  date: dateKeySchema,
+  time: z.preprocess(emptyToUndefined, z.string().regex(/^\d{2}:\d{2}$/).optional()),
+  activity: optionalString,
+  region: z.enum([
+    'pie_izquierdo',
+    'pie_derecho',
+    'muslo_derecho',
+    'muslo_izquierdo',
+    'gemelo_derecho',
+    'gemelo_izquierdo',
+    'otra',
+  ]),
+  kind: z.enum(['calambre', 'dolor', 'presion', 'quemazon', 'hormigueo', 'otro']),
+  intensity: optionalNumber.pipe(z.number().int().min(0).max(10).optional()),
+  durationMinutes: optionalNumber.pipe(z.number().int().min(0).max(600).optional()),
+  onStopping: optionalString,
+  tingling: z.boolean().optional(),
+  weakness: z.boolean().optional(),
+  swelling: z.boolean().optional(),
+  footwear: optionalString,
+  note: optionalString,
+});
+
 export const painSchema = z.object({
   date: dateKeySchema,
   bodyPart: z.string().trim().min(1).max(60),
