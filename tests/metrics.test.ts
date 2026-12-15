@@ -60,6 +60,8 @@ describe('trainingLoad', () => {
   it('usa el método de Foster: RPE × minutos', () => {
     // RPE 8 durante 60 minutos = 480 AU (ejemplo del brief §26).
     expect(trainingLoad(8, 60 * 60)).toBe(480);
+    // Ejemplo del manual: 75 min a RPE 5 son 375 unidades arbitrarias.
+    expect(trainingLoad(5, 75 * 60)).toBe(375);
   });
 
   it('devuelve null si falta algún dato', () => {

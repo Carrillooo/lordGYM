@@ -106,7 +106,11 @@ export async function coachAlerts(coachId: string, today = todayKey()): Promise<
 
     // Pico de carga (ratio agudo:crónico).
     const acwr = acuteChronicRatio(
-      own.map((s) => ({ date: (s.completed_at ?? s.started_at).slice(0, 10), load: s.training_load_au ?? 0 })),
+      own.flatMap((s) =>
+        typeof s.training_load_au === 'number'
+          ? [{ date: (s.completed_at ?? s.started_at).slice(0, 10), load: s.training_load_au }]
+          : [],
+      ),
       today,
     );
     if (acwr !== null && acwr >= 1.5) {
@@ -114,7 +118,8 @@ export async function coachAlerts(coachId: string, today = todayKey()): Promise<
         athleteId,
         'warning',
         'Carga semanal elevada',
-        `Ratio agudo:crónico ${acwr.toString().replace('.', ',')} (referencia ≤ 1,3).`,
+        `Ratio agudo:crónico ${acwr.toString().replace('.', ',')}: la semana sube bastante sobre las cuatro ` +
+          'anteriores. Es un cambio relativo, no un umbral de seguridad.',
       );
     }
 

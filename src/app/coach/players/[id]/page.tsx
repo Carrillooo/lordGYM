@@ -162,7 +162,20 @@ export default async function CoachPlayerDetailPage({
           value={formatPercent(overview.adherencePercent)}
           tone={overview.adherencePercent >= 85 ? 'success' : overview.adherencePercent >= 65 ? 'warning' : 'danger'}
         />
-        <Stat label="Carga semanal" value={formatNumber(overview.weeklyLoadAu)} unit="AU" hint={overview.acwr !== null ? `Ratio agudo:crónico ${overview.acwr.toString().replace('.', ',')}` : undefined} />
+        <Stat
+          label="Carga semanal"
+          value={formatNumber(overview.weeklyLoadAu)}
+          unit={overview.weeklyLoadAu === null ? undefined : 'AU'}
+          hint={
+            overview.weeklyLoadCoverage.sessions === 0
+              ? 'Sin sesiones registradas'
+              : overview.weeklyLoadCoverage.withLoad < overview.weeklyLoadCoverage.sessions
+                ? `${overview.weeklyLoadCoverage.withLoad} de ${overview.weeklyLoadCoverage.sessions} sesiones con RPE`
+                : overview.acwr !== null
+                  ? `Agudo:crónico ${overview.acwr.toString().replace('.', ',')}`
+                  : undefined
+          }
+        />
         <Stat
           label="RPE medio"
           value={overview.avgRpe === null ? '—' : overview.avgRpe.toString().replace('.', ',')}

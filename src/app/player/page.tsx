@@ -17,6 +17,17 @@ import { StartSessionButton } from '@/components/player/start-session-button';
 import { JoinCoachForm } from '@/components/player/join-coach-form';
 import { ClinicalStatus } from '@/components/clinical/clinical-status';
 
+/**
+ * Pie de la carga semanal. Distingue «no hay datos» de «cero»: una semana sin
+ * sesiones registradas no es una semana de descanso.
+ */
+function cargaHint({ withLoad, sessions }: { withLoad: number; sessions: number }): string {
+  if (sessions === 0) return 'Sin sesiones registradas';
+  if (withLoad === 0) return `${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'} sin minutos ni RPE`;
+  if (withLoad < sessions) return `${withLoad} de ${sessions} sesiones con RPE`;
+  return 'Minutos × RPE';
+}
+
 export const metadata = { title: 'Inicio' };
 
 export default async function PlayerHomePage() {
@@ -157,7 +168,13 @@ export default async function PlayerHomePage() {
           value={`${overview.weeklyCompleted}/${overview.weeklyAssigned}`}
           icon={<Activity className="h-4 w-4" />}
         />
-        <Stat label="Carga" value={formatNumber(overview.weeklyLoadAu)} unit="AU" icon={<TrendingUp className="h-4 w-4" />} />
+        <Stat
+          label="Carga"
+          value={formatNumber(overview.weeklyLoadAu)}
+          unit={overview.weeklyLoadAu === null ? undefined : 'AU'}
+          hint={cargaHint(overview.weeklyLoadCoverage)}
+          icon={<TrendingUp className="h-4 w-4" />}
+        />
       </div>
 
       {overview.streak >= 3 || overview.recordCount > 0 || overview.adherencePercent >= 90 ? (

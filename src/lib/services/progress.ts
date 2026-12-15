@@ -174,7 +174,15 @@ export interface AthleteOverview {
   weeklyAssigned: number;
   weeklyCompleted: number;
   adherencePercent: number;
-  weeklyLoadAu: number;
+  /**
+   * Carga sRPE de la semana (minutos × RPE, unidades arbitrarias).
+   *
+   * `null` cuando no hay ninguna sesión con minutos y RPE registrados. Un cero
+   * significaría «entrenó y no cargó nada», que no es lo mismo que «no sabemos».
+   */
+  weeklyLoadAu: number | null;
+  /** Sesiones de la semana con carga registrada, sobre el total completadas. */
+  weeklyLoadCoverage: { withLoad: number; sessions: number };
   totalVolumeKg: number;
   avgRpe: number | null;
   recordCount: number;
@@ -202,6 +210,9 @@ export async function athleteOverview(athleteId: string, today = todayKey()): Pr
     const day = (s.completed_at ?? s.started_at).slice(0, 10);
     return day >= weekStart && day <= today;
   });
+  const weeklyWithLoad = weeklySessions
+    .map((s) => s.training_load_au)
+    .filter((value): value is number => typeof value === 'number');
   const rpes = completed.map((s) => s.session_rpe).filter((v): v is number => typeof v === 'number');
   const average = (values: number[]) =>
     values.length > 0 ? round(values.reduce((a, b) => a + b, 0) / values.length, 1) : null;
@@ -215,7 +226,8 @@ export async function athleteOverview(athleteId: string, today = todayKey()): Pr
       assignments.filter((a) => a.status === 'completed').length,
       assignments.filter((a) => a.scheduled_date <= today).length,
     ),
-    weeklyLoadAu: weeklySessions.reduce((acc, s) => acc + (s.training_load_au ?? 0), 0),
+    weeklyLoadAu: weeklyWithLoad.length === 0 ? null : weeklyWithLoad.reduce((acc, s) => acc + s, 0),
+    weeklyLoadCoverage: { withLoad: weeklyWithLoad.length, sessions: weeklySessions.length },
     totalVolumeKg: Math.round(completed.reduce((acc, s) => acc + s.total_volume_kg, 0)),
     avgRpe: average(rpes.slice(-10)),
     recordCount: records.filter((r) => r.record_type !== 'e1rm').length,
@@ -225,10 +237,11 @@ export async function athleteOverview(athleteId: string, today = todayKey()): Pr
     ),
     latestWeightKg: weights[0]?.weight_kg ?? null,
     acwr: acuteChronicRatio(
-      completed.map((s) => ({
-        date: (s.completed_at ?? s.started_at).slice(0, 10),
-        load: s.training_load_au ?? 0,
-      })),
+      completed.flatMap((s) =>
+        typeof s.training_load_au === 'number'
+          ? [{ date: (s.completed_at ?? s.started_at).slice(0, 10), load: s.training_load_au }]
+          : [],
+      ),
       today,
     ),
     avgFatigue: average(wellness.map((w) => w.fatigue)),
