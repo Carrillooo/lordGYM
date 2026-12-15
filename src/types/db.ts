@@ -307,6 +307,32 @@ export interface MatchReviewRow {
   created_at: string;
 }
 
+/**
+ * Un día de menú escolar, importado o introducido a mano.
+ *
+ * `source` + `external_id` hacen la importación idempotente: volver a cargar
+ * el mismo fichero actualiza las filas en vez de duplicarlas. `origin`
+ * distingue lo que publica el centro de una propuesta de casa, porque no
+ * tienen la misma autoridad.
+ *
+ * Fuera de las fechas importadas no hay menú. No se extrapola.
+ */
+export interface SchoolMenuRow {
+  id: string;
+  athlete_id: string;
+  date: string;
+  origin: 'comedor' | 'propuesta';
+  lunch: string;
+  afternoon: string | null;
+  note: string | null;
+  /** De dónde salió: `S9`, `csv`, `manual`… */
+  source: string;
+  /** Clave estable dentro de esa fuente. Normalmente la fecha. */
+  external_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WorkoutRow {
   id: string;
   coach_id: string;
@@ -584,6 +610,7 @@ export interface Tables {
   symptom_events: SymptomEventRow;
   match_logs: MatchLogRow;
   match_reviews: MatchReviewRow;
+  school_menus: SchoolMenuRow;
   workouts: WorkoutRow;
   workout_exercises: WorkoutExerciseRow;
   workout_sets: WorkoutSetRow;
@@ -624,6 +651,7 @@ export const TABLE_NAMES: TableName[] = [
   'symptom_events',
   'match_logs',
   'match_reviews',
+  'school_menus',
   'workouts',
   'workout_exercises',
   'workout_sets',

@@ -197,6 +197,21 @@ create table if not exists match_reviews (
   created_at timestamptz not null default now()
 );
 
+create table if not exists school_menus (
+  id uuid primary key default gen_random_uuid(),
+  athlete_id uuid not null references athletes (id) on delete cascade,
+  date date not null,
+  origin text not null check (origin in ('comedor', 'propuesta')),
+  lunch text not null,
+  afternoon text,
+  note text,
+  source text not null,
+  external_id text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (athlete_id, source, external_id)
+);
+
 create table if not exists workouts (
   id uuid primary key default gen_random_uuid(),
   coach_id uuid not null references coaches (id) on delete cascade,
@@ -452,6 +467,7 @@ create index if not exists idx_clinical_guidance_athlete on clinical_guidance (a
 create index if not exists idx_symptom_events_athlete on symptom_events (athlete_id, date desc);
 create index if not exists idx_match_logs_athlete on match_logs (athlete_id, date desc);
 create index if not exists idx_match_reviews_match on match_reviews (match_id);
+create index if not exists idx_school_menus_athlete on school_menus (athlete_id, date);
 create index if not exists idx_workout_exercises_workout on workout_exercises (workout_id, position);
 create index if not exists idx_workout_sets_exercise on workout_sets (workout_exercise_id, set_index);
 create index if not exists idx_records_athlete on personal_records (athlete_id, exercise_id);
