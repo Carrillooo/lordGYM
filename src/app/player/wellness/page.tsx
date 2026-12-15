@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { requireAthlete } from '@/lib/auth/guards';
 import { painHistory, wellnessHistory, wellnessToday } from '@/lib/services/wellness';
 import { todayKey } from '@/lib/domain/datetime';
@@ -24,6 +26,14 @@ export default async function PlayerWellnessPage() {
         title="Bienestar"
         description="Tu entrenador usa estos datos para ajustar cargas. Cuanto más honesto, mejor planificación."
       />
+
+      <Link
+        href="/player/salud"
+        className="flex items-center justify-between rounded-xl border border-ink-800 px-4 py-3 text-sm text-ink-200 transition-colors hover:border-ink-600"
+      >
+        Resumen para la consulta
+        <ArrowRight className="h-4 w-4 text-ink-500" aria-hidden />
+      </Link>
 
       <WellnessForm today={today} existing={existing} />
 

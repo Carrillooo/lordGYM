@@ -26,6 +26,8 @@ import { CoachNotesPanel } from '@/components/coach/coach-notes-panel';
 import { VideoPlayer } from '@/components/media/video-player';
 import { AthleteFicheForm } from '@/components/coach/athlete-fiche-form';
 import { getRosterStatus } from '@/lib/services/roster-status';
+import { guidanceFor } from '@/lib/services/clinical';
+import { ClinicalGuidanceForm } from '@/components/coach/clinical-guidance-form';
 
 export const metadata = { title: 'Ficha del jugador' };
 
@@ -62,6 +64,7 @@ export default async function CoachPlayerDetailPage({
     volume,
     status,
     feedback,
+    guidance,
   ] = await Promise.all([
     athleteOverview(athlete.id, today),
     personalRecords(athlete.id),
@@ -77,6 +80,7 @@ export default async function CoachPlayerDetailPage({
     volumeSeries(athlete.id, 8, today),
     getRosterStatus(coach.id, athlete.id, today),
     recentAthleteFeedback(athlete.id, 6),
+    guidanceFor(athlete.id),
   ]);
 
   const age = ageFromBirthDate(profile.birth_date, today);
@@ -176,6 +180,8 @@ export default async function CoachPlayerDetailPage({
           unit={overview.latestWeightKg === null ? undefined : 'kg'}
         />
       </div>
+
+      <ClinicalGuidanceForm athleteId={athlete.id} guidance={guidance} />
 
       <ExerciseProgressPanel athleteId={athlete.id} exerciseId={exercise} metric={metric} showSuggestion />
 

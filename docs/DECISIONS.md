@@ -371,3 +371,34 @@ página, así que el service worker no llegaba a ver nunca la versión en HTML.
 mientras haya sesión abierta. Va en su propia caché (`lordgym-private-*`), no se
 mezcla con la estática, y se borra tanto al salir como al llegar a la pantalla de
 acceso, para el caso de la sesión que caduca sola.
+
+## 22. La valoración pendiente bloquea, no avisa
+
+El manual de LORD GYM es explícito: con una valoración clínica pendiente «no
+programar esfuerzos máximos, fuerza exigente, pliometría, tests ni ejercicios
+que provoquen síntomas». Un aviso en pantalla no cumple eso, porque el
+entrenador puede asignar igual.
+
+Por eso la puerta vive en el servidor, en `assignWorkout`. Un entrenamiento que
+contenga algo no autorizado no se asigna: la acción falla y dice qué ejercicio
+queda fuera y por qué. La clasificación (`lib/domain/clinical.ts`) mira la
+prescripción, no el nombre: una sentadilla sin carga ni RPE alto no es fuerza
+exigente; la misma a 60 kg sí.
+
+Tres reglas que no se negocian:
+
+- **Sin fila registrada, todo bloqueado.** La ausencia de pauta no es una pauta
+  permisiva. `permissionsOf(null)` devuelve los cuatro permisos en `false`.
+- **La pauta la registra el entrenador, no el jugador.** El manual dice que «una
+  casilla marcada por el usuario no sustituye la valoración». `saveGuidance`
+  exige el vínculo activo entrenador↔jugador, y el estado `valorada` exige fecha
+  de consulta y profesional: sin eso no es una pauta, es una casilla.
+- **Marcar «valorada» no desbloquea nada por sí solo.** Cada una de las cuatro
+  exigencias se abre por separado, y sólo con el estado en `valorada`.
+
+Movilidad, prevención y rehabilitación nunca se bloquean: son justo lo que sí se
+puede hacer mientras se espera la consulta.
+
+Esto no es un diagnóstico ni una autorización para competir, y la aplicación lo
+dice en pantalla cada vez.
+

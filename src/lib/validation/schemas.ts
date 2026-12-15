@@ -164,6 +164,33 @@ export const wellnessSchema = z.object({
   note: optionalString,
 });
 
+/**
+ * Pauta de actividad tras una consulta. Si el estado es `valorada` exige fecha
+ * y profesional: sin eso no es una pauta, es una casilla marcada.
+ */
+export const clinicalGuidanceSchema = z
+  .object({
+    state: z.enum(['pendiente', 'valorada']),
+    assessedOn: dateKeySchema.nullable().optional(),
+    professional: optionalString,
+    allowed: optionalString,
+    limits: optionalString,
+    notAllowed: optionalString,
+    reviewOn: dateKeySchema.nullable().optional(),
+    allowsMaxEffort: z.boolean().default(false),
+    allowsHeavyStrength: z.boolean().default(false),
+    allowsPlyometrics: z.boolean().default(false),
+    allowsTesting: z.boolean().default(false),
+  })
+  .refine((value) => value.state === 'pendiente' || Boolean(value.assessedOn), {
+    message: 'Indica la fecha de la consulta.',
+    path: ['assessedOn'],
+  })
+  .refine((value) => value.state === 'pendiente' || Boolean(value.professional), {
+    message: 'Indica qué profesional emitió la pauta.',
+    path: ['professional'],
+  });
+
 export const painSchema = z.object({
   date: dateKeySchema,
   bodyPart: z.string().trim().min(1).max(60),

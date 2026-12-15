@@ -34,6 +34,7 @@ describe('flujo entrenador → jugador → resultados', () => {
       '@/lib/services/workouts'
     );
     const { assignWorkout, nextAssignment } = await import('@/lib/services/assignments');
+    const { saveGuidance } = await import('@/lib/services/clinical');
     const { startSession, getSessionDetail, logSet, finishSession, lastPerformance } = await import(
       '@/lib/services/sessions'
     );
@@ -130,6 +131,26 @@ describe('flujo entrenador → jugador → resultados', () => {
 
     // --- 4. Asignación ----------------------------------------------------
     const today = todayKey();
+
+    // Un entrenamiento con carga no se asigna sin una pauta que lo autorice.
+    await saveGuidance(
+      coach.id,
+      athlete.id,
+      {
+        state: 'valorada',
+        assessedOn: today,
+        professional: 'Medicina deportiva',
+        allowed: 'Fuerza con progresión',
+        limits: undefined,
+        notAllowed: undefined,
+        reviewOn: undefined,
+        allowsMaxEffort: true,
+        allowsHeavyStrength: true,
+        allowsPlyometrics: true,
+        allowsTesting: true,
+      },
+      'Carlos Martínez',
+    );
     const [assignment] = await assignWorkout(coach.id, {
       workoutId: workout.id,
       athleteIds: [athlete.id],

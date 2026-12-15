@@ -5,6 +5,8 @@ import { addDays, nowIso, relativeDayLabel, todayKey } from '@/lib/domain/dateti
 import { ServiceError } from './accounts';
 import { activeAthleteIds } from './roster';
 import { notify } from './notifications';
+import { blockedForAthlete } from './clinical';
+import { blockedMessage } from '@/lib/domain/clinical';
 import type { AssignInput } from '@/lib/validation/schemas';
 import type { AssignmentRow, ProfileRow, WorkoutRow, WorkoutSessionRow } from '@/types/db';
 
@@ -23,6 +25,18 @@ export async function assignWorkout(coachId: string, input: AssignInput): Promis
   const allowed = new Set(await activeAthleteIds(coachId));
   const targets = input.athleteIds.filter((id) => allowed.has(id));
   if (targets.length === 0) throw new ServiceError('Ninguno de los jugadores pertenece a tu equipo.');
+
+  // La pauta de actividad manda sobre la asignación: si un jugador tiene la
+  // valoración pendiente, este entrenamiento no se le programa.
+  for (const athleteId of targets) {
+    const blocked = await blockedForAthlete(athleteId, input.workoutId);
+    if (blocked.length > 0) {
+      const [athlete] = await db().select('athletes', { id: athleteId });
+      const [profile] = athlete ? await db().select('profiles', { user_id: athlete.user_id }) : [];
+      const quien = profile ? `${profile.first_name} ${profile.last_name}`.trim() : 'Ese jugador';
+      throw new ServiceError(`${quien}: ${blockedMessage(blocked)}`);
+    }
+  }
 
   const rows: AssignmentRow[] = targets.map((athleteId) => ({
     id: newId(),

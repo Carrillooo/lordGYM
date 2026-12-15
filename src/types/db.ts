@@ -166,6 +166,40 @@ export interface ExerciseMediaRow {
   updated_at: string;
 }
 
+/**
+ * Pauta de actividad registrada tras una consulta real.
+ *
+ * Mientras no exista fila, el estado es `pendiente` y no se permite nada
+ * exigente. Lo rellena el entrenador (adulto responsable) con la fecha y el
+ * profesional que la emitió: una casilla marcada por el jugador no sustituye
+ * la valoración. No es un diagnóstico ni una autorización para competir.
+ */
+export interface ClinicalGuidanceRow {
+  id: string;
+  athlete_id: string;
+  state: 'pendiente' | 'valorada';
+  /** Día de la consulta (`YYYY-MM-DD`). `null` mientras esté pendiente. */
+  assessed_on: string | null;
+  /** Quién la emitió: medicina deportiva, pediatría, fisioterapia... */
+  professional: string | null;
+  /** Actividad habitual permitida, en palabras del profesional. */
+  allowed: string | null;
+  /** Ejercicios permitidos y sus límites. */
+  limits: string | null;
+  /** Actividades temporalmente no permitidas. */
+  not_allowed: string | null;
+  /** Criterios y fecha de revisión. */
+  review_on: string | null;
+  allows_max_effort: boolean;
+  allows_heavy_strength: boolean;
+  allows_plyometrics: boolean;
+  allows_testing: boolean;
+  /** Quién introdujo la pauta en la aplicación. */
+  recorded_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WorkoutRow {
   id: string;
   coach_id: string;
@@ -439,6 +473,7 @@ export interface Tables {
   team_members: TeamMemberRow;
   exercises: ExerciseRow;
   exercise_media: ExerciseMediaRow;
+  clinical_guidance: ClinicalGuidanceRow;
   workouts: WorkoutRow;
   workout_exercises: WorkoutExerciseRow;
   workout_sets: WorkoutSetRow;
@@ -475,6 +510,7 @@ export const TABLE_NAMES: TableName[] = [
   'team_members',
   'exercises',
   'exercise_media',
+  'clinical_guidance',
   'workouts',
   'workout_exercises',
   'workout_sets',

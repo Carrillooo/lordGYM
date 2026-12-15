@@ -7,6 +7,7 @@ import { coachOfAthlete } from '@/lib/services/roster';
 import { listNotifications } from '@/lib/services/notifications';
 import { wellnessToday } from '@/lib/services/wellness';
 import { listVisibleNotes } from '@/lib/services/coach-notes';
+import { guidanceFor } from '@/lib/services/clinical';
 import { getSessionDetail } from '@/lib/services/sessions';
 import { relativeDayLabel, todayKey } from '@/lib/domain/datetime';
 import { formatNumber, formatPercent } from '@/lib/domain/labels';
@@ -14,6 +15,7 @@ import { Badge, Card, CardHeader, EmptyState, ProgressBar, Stat } from '@/compon
 import { ButtonLink } from '@/components/ui/button';
 import { StartSessionButton } from '@/components/player/start-session-button';
 import { JoinCoachForm } from '@/components/player/join-coach-form';
+import { ClinicalStatus } from '@/components/clinical/clinical-status';
 
 export const metadata = { title: 'Inicio' };
 
@@ -23,7 +25,7 @@ export default async function PlayerHomePage() {
 
   await expireOverdueAssignments(athlete.id, today);
 
-  const [overview, next, unfinished, coach, notifications, checkIn, notes] = await Promise.all([
+  const [overview, next, unfinished, coach, notifications, checkIn, notes, guidance] = await Promise.all([
     athleteOverview(athlete.id, today),
     nextAssignment(athlete.id, today),
     unfinishedSession(athlete.id),
@@ -31,6 +33,7 @@ export default async function PlayerHomePage() {
     listNotifications(profile.user_id, 5),
     wellnessToday(athlete.id, today),
     listVisibleNotes(athlete.id),
+    guidanceFor(athlete.id),
   ]);
 
   const resumable = unfinished ? await getSessionDetail(unfinished.id) : null;
@@ -68,6 +71,8 @@ export default async function PlayerHomePage() {
           <MessageSquare className="h-5 w-5" />
         </Link>
       </header>
+
+      <ClinicalStatus guidance={guidance} />
 
       {resumable && resumable.completedSets > 0 ? (
         <Card className="border-volt-500/30 bg-volt-500/[0.05]">
